@@ -1,0 +1,4 @@
+# CARE–DRACO–ReGen
+Research-only, not clinical recommendations. Uses the MIT-licensed [DRACO upstream](https://github.com/jke20/DRACO-DRug-combinAtion-for-COnditions) without altering its model. Start with published prediction tables, then review human evidence and eligibility using the [official ReGen judging criteria](https://regendrugschallenge.org/judging-criteria/) and [FAQ](https://regendrugschallenge.org/faqs/).
+
+Run `python bootstrap.py` to clone upstream and fingerprint prediction files. Run `python rank.py evidence.csv` after evidence annotation. Scores are provisional internal heuristics, not NIH weights. Missing evidence is held for review. Predictions are associations, not demonstrated synergy. Do not commit proprietary evidence packages or candidate rankings to this public repository.
