@@ -16,6 +16,27 @@
 - Builder: keep `indication` a first-class key; keep breadth across indications rather than polishing one top pick; report how the list is reproduced (command, inputs, commit).
 - Challenger: stress-test the method (leakage, double counting, proxies, tagging gaps) and the ReGen fit; flag overlapping indications, thin tails of the ranking, and any step that is a judgement call rather than a rule.
 
+## AACT trial evidence: four required fields
+Trial evidence from AACT must carry **pair** (both drug names), **indication** (MeSH ID), **phase** and **outcome** before it can affect rank. A record missing any of the four is labeled `incomplete` and excluded from rank influence (it appears in the `nct_incomplete` column). This sits next to the both-drugs-and-indication gate in `evidence_tagging.py`: a complete record is then `qualified` or `circumstantial`; only `qualified` NCTs drive rank. "Outcome" must be a stated result, not `unknown`/`n/a`.
+
+## Objective confirmation (required at the top of every agent turn)
+Each agent turn must open with this section, or the protocol rejects it as non-conforming (`python3 -m collab.log append` refuses it, `python3 -m collab.protocol check` fails the round). Humans are exempt.
+
+Agent A (Composer 2.5) names the AACT ingest patch it will open:
+```
+## Objective confirmation
+File: <path of the .py file it will create or edit>
+Fields: <must cover pair/drug names, indication/MeSH ID, phase, outcome>
+Linkage: <how it links to the existing ingest.py, naming the function or columns>
+```
+
+Agent B (Grok 4.7) names the validation check it will run:
+```
+## Objective confirmation
+Module: <existing repo file it will run, e.g. test_evidence_tagging.py>
+Asserts: <what the check asserts>
+```
+
 ## Round protocol (enforced by `python3 -m collab.protocol check`; tested in `test_collab.py`)
 Every round must leave a visible artifact. Agent A's entry for the round must include or link one of:
 1. **A diff** of the repo changes it made: an inline fenced `diff` block, or a line `Diff: collab/work/round_<label>.diff` created with `python3 -m collab.protocol diff <label>`; or

@@ -1,11 +1,15 @@
 """Hard gate on trial-registry evidence: an NCT identifier may drive a ranking change only if it is tagged.
 
-A trial is *qualified* for a candidate pair on a disease only if its curated tag records
+Trial records (curated, or ingested from AACT) must carry four required fields before they can affect rank:
+  pair (both drug names), indication (MeSH ID), phase, and outcome.
+A record missing any of the four is *incomplete*: labeled as such and excluded from rank influence.
+
+A complete trial is *qualified* for a candidate pair on a disease only if its tag also records
   (1) both drugs of the pair,
   (2) the specific indication (MeSH ID), and
   (3) whether it tested the combination or each drug alone (`design`).
-Every other cited NCT is *circumstantial*: it stays visible in the audit columns but is excluded from
-the clinical-signal credit that moves rank, and a ranking change driven by it is blocked.
+Every other cited NCT is *circumstantial* (untagged, wrong drug or wrong indication): it stays visible in the audit
+columns but is excluded from the clinical-signal credit that moves rank, and a ranking change driven by it is blocked.
 
 Tags live in `evidence_tags/nct_tags.json` (curated by a human; an empty registry means everything is circumstantial).
 """
@@ -26,7 +30,9 @@ from rank import GATES, assess
 
 TAGS_PATH = Path("evidence_tags/nct_tags.json")
 DESIGNS = ("combination", "each_alone")
-QUALIFIED, CIRCUMSTANTIAL = "qualified", "circumstantial"
+QUALIFIED, CIRCUMSTANTIAL, INCOMPLETE = "qualified", "circumstantial", "incomplete"
+REQUIRED_FIELDS = ("pair", "indication", "phase", "outcome")
+MISSING_OUTCOME = {"", "unknown", "unknown:not_computed", "n/a", "na", "none", "not reported", "null"}
 NCT_RE = re.compile(r"NCT\d{8}")
 EVIDENCE_COLUMNS = ("rd_combo_refs", "rd_mono_refs", "evidence_urls")
 PHASE_COLUMNS = ("rd_combo_max_phase", "rd_mono_a_max_phase", "rd_mono_b_max_phase")
@@ -58,9 +64,23 @@ class TrialTag:
     drugs: frozenset[str]
     mesh_ids: frozenset[str]
     design: str
-    phase: int
+    phase: int | None
+    outcome: str
     source: str
     curated_by: str
+
+    @property
+    def missing_fields(self) -> list[str]:
+        missing = []
+        if len(self.drugs) < 2:
+            missing.append("pair")
+        if not self.mesh_ids or any(not MESH_RE.match(m) for m in self.mesh_ids):
+            missing.append("indication")
+        if self.phase is None:
+            missing.append("phase")
+        if self.outcome.strip().casefold() in MISSING_OUTCOME:
+            missing.append("outcome")
+        return missing
 
 
 @dataclass(frozen=True)  # pragma: allowlist secret
@@ -76,14 +96,9 @@ class Verdict:
 
 
 def parse_tag(nct_id: str, raw: dict) -> TrialTag:
+    """Parse a trial record. Missing pair/indication/phase/outcome load as an *incomplete* tag, not an error."""
     if not NCT_RE.fullmatch(nct_id):
         raise TagError(f"{nct_id}: not an NCT identifier")
-    drugs = frozenset(canon_drug(d) for d in raw.get("drugs", []) if canon_drug(d))
-    mesh_ids = frozenset(raw.get("mesh_ids", []))
-    if len(drugs) < 2:
-        raise TagError(f"{nct_id}: tag must name both drugs of the pair (got {sorted(drugs)})")
-    if not mesh_ids or any(not MESH_RE.match(m) for m in mesh_ids):
-        raise TagError(f"{nct_id}: tag needs MeSH ids like D003920 (got {sorted(mesh_ids)})")
     if raw.get("design") not in DESIGNS:
         raise TagError(f"{nct_id}: design must be one of {DESIGNS} (got {raw.get('design')!r})")
     if not raw.get("source") or not raw.get("curated_by"):
@@ -91,8 +106,17 @@ def parse_tag(nct_id: str, raw: dict) -> TrialTag:
     try:
         phase = int(raw["phase"])
     except (KeyError, TypeError, ValueError):
-        raise TagError(f"{nct_id}: tag needs an integer phase") from None
-    return TrialTag(nct_id, drugs, mesh_ids, raw["design"], phase, raw["source"], raw["curated_by"])
+        phase = None
+    return TrialTag(
+        nct_id,
+        frozenset(canon_drug(d) for d in raw.get("drugs", []) if canon_drug(d)),
+        frozenset(raw.get("mesh_ids", [])),
+        raw["design"],
+        phase,
+        str(raw.get("outcome") or ""),
+        raw["source"],
+        raw["curated_by"],
+    )
 
 
 def load_tags(path: str | Path = TAGS_PATH) -> dict[str, TrialTag]:
@@ -115,6 +139,8 @@ def classify(nct_id: str, drug_a: str, drug_b: str, mesh_id: str, tags: dict[str
     tag = tags.get(nct_id)
     if tag is None:
         return Verdict(nct_id, CIRCUMSTANTIAL, "untagged")
+    if tag.missing_fields:
+        return Verdict(nct_id, INCOMPLETE, f"missing {', '.join(tag.missing_fields)}", tag)
     missing = [d for d in (drug_a, drug_b) if canon_drug(d) not in tag.drugs]
     if missing:
         return Verdict(nct_id, CIRCUMSTANTIAL, f"tag lacks drug(s): {', '.join(missing)}", tag)
@@ -151,7 +177,8 @@ def gate_row(row: dict, tags: dict[str, TrialTag]) -> dict:
     mono_phase = _max_phase((v for n, v in verdicts.items() if n in mono_ncts), "each_alone")
     out["rd_mono_a_max_phase"] = out["rd_mono_b_max_phase"] = mono_phase
     out["nct_qualified"] = " | ".join(n for n, v in verdicts.items() if v.qualified)
-    out["nct_circumstantial"] = " | ".join(f"{n} ({v.reason})" for n, v in verdicts.items() if not v.qualified)
+    out["nct_circumstantial"] = " | ".join(f"{n} ({v.reason})" for n, v in verdicts.items() if v.label == CIRCUMSTANTIAL)
+    out["nct_incomplete"] = " | ".join(f"{n} ({v.reason})" for n, v in verdicts.items() if v.label == INCOMPLETE)
     signal, strength = clinical_signal_strength(out)
     out["clinical_signal"], out["clinical_signal_strength"] = signal, strength
     out["gates_passed"] = sum(1 for g in GATES if out.get(g) == "yes")
@@ -212,7 +239,7 @@ def check_rank_change(
         ]
     blocked: dict[str, list[str]] = {}
     for k in suspects:
-        bad = [f"{n} ({v.reason})" for n, v in row_verdicts(after_by_id[k], tags).items() if not v.qualified]
+        bad = [f"{n} ({v.label}: {v.reason})" for n, v in row_verdicts(after_by_id[k], tags).items() if not v.qualified]
         if bad:
             blocked[" / ".join(k)] = bad
     if blocked:
@@ -230,7 +257,7 @@ def audit(rows: list[dict], tags: dict[str, TrialTag]) -> list[dict]:
 
 
 def draft_tag_from_ctgov(record: dict, drug_a: str, drug_b: str) -> dict:
-    """Suggest a tag from a ClinicalTrials.gov v2 study record. A draft only: a human adds source/curated_by and files it."""
+    """Suggest a tag from a ClinicalTrials.gov v2 study record. A draft only: a human adds outcome, source and curated_by and files it."""
     proto = record.get("protocolSection", {})
     arms = proto.get("armsInterventionsModule", {}).get("armGroups", [])
     a, b = canon_drug(drug_a), canon_drug(drug_b)
@@ -254,6 +281,7 @@ def draft_tag_from_ctgov(record: dict, drug_a: str, drug_b: str) -> dict:
         "mesh_ids": [m["id"] for m in meshes if MESH_RE.match(m.get("id", ""))],
         "design": design,
         "phase": phase,
+        "outcome": "",
         "source": f"https://clinicaltrials.gov/study/{proto.get('identificationModule', {}).get('nctId', '')}",
         "curated_by": "",
     }

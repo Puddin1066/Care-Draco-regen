@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from collab import log, protocol
-from collab.protocol import RoundIncomplete
+from collab.protocol import NonConformingTurn, RoundIncomplete
 
 DIFF = "diff --git a/x.py b/x.py\n--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-old\n+new\n"
 DECISION = (
@@ -16,15 +16,30 @@ DECISION = (
 )
 
 
+A_CONFIRM = (
+    "## Objective confirmation\n"
+    "File: aact_ingest.py\n"
+    "Fields: pair (drug_a, drug_b), indication (mesh_id), phase, outcome\n"
+    "Linkage: aact_ingest.load_trials() feeds ingest.py _dual_queue via the rd_*_refs columns\n\n"
+)
+B_CONFIRM = (
+    "## Objective confirmation\n"
+    "Module: test_evidence_tagging.py\n"
+    "Asserts: a trial missing phase or outcome is incomplete and cannot move rank\n\n"
+)
+
+
 class ProtocolTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
+        (self.root / "test_evidence_tagging.py").write_text("# MOCK validation module\n")
         self.path = self.root / "log.jsonl"
 
-    def post(self, author, body):
-        log.append(author, body, self.path)
+    def post(self, author, body, confirm=1):
+        prefix = {"agent_a": A_CONFIRM, "agent_b": B_CONFIRM}.get(author, "") if confirm else ""
+        log.append(author, prefix + body, self.path)
 
     def check(self, since=None):
         return protocol.check_thread(log.read(self.path), since, self.root)
@@ -83,9 +98,47 @@ class ProtocolTests(unittest.TestCase):
             self.check()
         self.assertIn("entry #3", str(ctx.exception))
 
+    def test_turn_without_objective_confirmation_is_non_conforming(self):
+        self.post("agent_a", DECISION, confirm=0)
+        with self.assertRaises(NonConformingTurn) as ctx:
+            self.check()
+        self.assertIn("Objective confirmation", str(ctx.exception))
+
+    def test_challenger_without_confirmation_makes_round_non_conforming(self):
+        self.post("agent_a", DECISION)
+        self.post("agent_b", "critique with no confirmation", confirm=0)
+        with self.assertRaises(NonConformingTurn) as ctx:
+            self.check()
+        self.assertIn("agent_b", str(ctx.exception))
+
+    def test_agent_a_confirmation_must_name_patch_fields_and_ingest_linkage(self):
+        weak = {
+            "no file": A_CONFIRM.replace("aact_ingest.py", "somewhere"),
+            "no phase": A_CONFIRM.replace(", phase", ""),
+            "no outcome": A_CONFIRM.replace(", outcome", ""),
+            "no ingest.py": A_CONFIRM.replace("ingest.py", "the loader"),
+        }
+        for name, confirm in weak.items():
+            self.assertIsNotNone(protocol.confirmation_error("agent_a", confirm, self.root), name)
+        self.assertIsNone(protocol.confirmation_error("agent_a", A_CONFIRM, self.root))
+
+    def test_agent_b_confirmation_must_name_existing_module_and_assertion(self):
+        self.assertIsNone(protocol.confirmation_error("agent_b", B_CONFIRM, self.root))
+        self.assertIsNotNone(protocol.confirmation_error("agent_b", B_CONFIRM.replace("test_evidence_tagging.py", "nope.py"), self.root))
+        self.assertIsNotNone(protocol.confirmation_error("agent_b", B_CONFIRM.replace("a trial missing phase or outcome is incomplete and cannot move rank", "ok"), self.root))
+
+    def test_log_refuses_non_conforming_turn_once_objective_is_seeded(self):
+        log.append_checked("agent_a", "before seed, no confirmation needed", self.path, self.root)
+        log.append("human", f"{protocol.OBJECTIVE_MARKER} (seed)", self.path)
+        with self.assertRaises(ValueError):
+            log.append_checked("agent_a", DECISION, self.path, self.root)
+        log.append_checked("agent_a", A_CONFIRM + DECISION, self.path, self.root)
+        log.append_checked("human", "interjection needs no confirmation", self.path, self.root)
+        self.assertEqual(len(log.read(self.path)), 4)
+
     def test_only_rounds_after_the_objective_seed_are_enforced(self):
-        self.post("agent_a", "legacy round without artifact")
-        self.post("agent_b", "critique")
+        self.post("agent_a", "legacy round without artifact", confirm=0)
+        self.post("agent_b", "critique", confirm=0)
         self.post("human", f"{protocol.OBJECTIVE_MARKER} (seed)")
         self.post("agent_a", DECISION)
         self.post("agent_b", "critique")

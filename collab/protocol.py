@@ -7,6 +7,11 @@ A round passes only if Agent A's entry carries one of:
   * a decision record explaining why no code change was needed: the heading `## Decision: no code change` followed
     by a `Rationale:` paragraph.
 A round that is only critique (or only a proposal with neither) fails.
+
+Every agent turn must also open with an `## Objective confirmation` section (see `confirmation_error`):
+  * Agent A names the AACT ingest patch it will open: File, Fields, and Linkage to the existing ingest.py;
+  * Agent B names the validation check it will run: Module (an existing file) and what it Asserts.
+A turn without it is non-conforming: `python3 -m collab.log append` refuses it and `check` fails the round.
 """
 from __future__ import annotations
 
@@ -26,10 +31,17 @@ DIFF_LINE = re.compile(r"^Diff:\s*(\S+)\s*$", re.M)
 DECISION = re.compile(r"^##\s*Decision:\s*no code change\s*$(.*)", re.M | re.S)
 RATIONALE = re.compile(r"^Rationale:\s*(.+)", re.M | re.S)
 OBJECTIVE_MARKER = "# Standing objective"
+CONFIRMATION = re.compile(r"^##\s*Objective confirmation\s*$(.*?)(?=^##\s|\Z)", re.M | re.S)
+PATCH_FIELD_WORDS = (("pair", "drug"), ("indication", "mesh"), ("phase",), ("outcome",))
+MIN_DETAIL_CHARS = 15
 
 
 class RoundIncomplete(AssertionError):
     """A round ended without a diff or a documented no-change decision."""
+
+
+class NonConformingTurn(RoundIncomplete):
+    """An agent turn did not confirm the standing objective."""
 
 
 @dataclass  # pragma: allowlist secret
@@ -72,6 +84,38 @@ def decision_record(body: str) -> str | None:
     return rationale if len(rationale) >= MIN_RATIONALE_CHARS else None
 
 
+def _confirmation_field(section: str, name: str) -> str:
+    m = re.search(rf"^{name}:[ \t]*(.+)$", section, re.M | re.I)
+    return m.group(1).strip().strip("`") if m else ""
+
+
+def confirmation_error(author: str, body: str, root: Path = Path(".")) -> str | None:
+    """Why this turn does not confirm the standing objective, or None if it does (humans are exempt)."""
+    if author not in ("agent_a", "agent_b"):
+        return None
+    m = CONFIRMATION.search(body)
+    if not m:
+        return "missing `## Objective confirmation` section"
+    section = m.group(1)
+    if author == "agent_a":
+        file, fields, linkage = (_confirmation_field(section, k) for k in ("File", "Fields", "Linkage"))
+        if not file.endswith(".py"):
+            return "Agent A must name the AACT ingest patch `File:` (a .py path)"
+        lowered = fields.casefold()
+        absent = [alts[0] for alts in PATCH_FIELD_WORDS if not any(w in lowered for w in alts)]
+        if absent:
+            return f"Agent A `Fields:` must cover the four required trial fields; missing {', '.join(absent)}"
+        if "ingest.py" not in linkage or len(linkage) < MIN_DETAIL_CHARS:
+            return "Agent A `Linkage:` must say how the patch links to the existing ingest.py"
+        return None
+    module, asserts = _confirmation_field(section, "Module"), _confirmation_field(section, "Asserts")
+    if not module or not (Path(root) / module).is_file():
+        return f"Agent B `Module:` must name an existing validation module (got {module!r})"
+    if len(asserts) < MIN_DETAIL_CHARS:
+        return "Agent B `Asserts:` must state what the check asserts"
+    return None
+
+
 def artifact_for(entry: dict, root: Path = Path(".")) -> tuple[str, str] | None:
     if entry["author"] != "agent_a":
         return None
@@ -104,6 +148,10 @@ def split_rounds(entries: list[dict]) -> list[Round]:
 
 def check_round(rnd: Round, root: Path = Path(".")) -> tuple[str, str]:
     for e in rnd.entries:
+        problem = confirmation_error(e["author"], e["body"], root)
+        if problem:
+            raise NonConformingTurn(f"{rnd.label}: non-conforming turn #{e['n']} ({e['author']}): {problem}")
+    for e in rnd.entries:
         found = artifact_for(e, root)
         if found:
             return found
@@ -127,9 +175,10 @@ def check_thread(entries: list[dict], since: int | None = None, root: Path = Pat
         try:
             passed.append((rnd, check_round(rnd, root)[0]))
         except RoundIncomplete as exc:
-            failures.append(str(exc))
+            failures.append(exc)
     if failures:
-        raise RoundIncomplete("; ".join(failures))
+        kind = NonConformingTurn if any(isinstance(f, NonConformingTurn) for f in failures) else RoundIncomplete
+        raise kind("; ".join(str(f) for f in failures))
     return passed
 
 

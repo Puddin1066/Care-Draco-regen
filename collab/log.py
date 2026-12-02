@@ -50,6 +50,18 @@ def visible(entries: list[dict]) -> list[dict]:
 PAUSE_FILE = Path("collab/PAUSE")
 
 
+def append_checked(author: str, body: str, path: Path = DEFAULT_LOG, root: Path = Path(".")) -> dict:
+    """Append, but refuse an agent turn that does not confirm the standing objective once it has been seeded."""
+    from collab import protocol
+
+    entries = read(path)
+    if protocol.protocol_start(entries) > 1:
+        problem = protocol.confirmation_error(author, body, root)
+        if problem:
+            raise ValueError(f"turn rejected as non-conforming: {problem}")
+    return append(author, body, path)
+
+
 def format_entry(e: dict) -> str:
     return f"--- #{e['n']} {e['ts']} {e['author']} ({e['model']})\n{e['body']}\n"
 
@@ -75,7 +87,11 @@ def main(argv: list[str] | None = None) -> int:
         print("PAUSED" if paused() else "running")
         return 0 if paused() else 1
     body = Path(args.file).read_text() if args.file else sys.stdin.read()
-    print(f"appended #{append(args.author, body)['n']}")
+    try:
+        print(f"appended #{append_checked(args.author, body)['n']}")
+    except ValueError as exc:
+        print(f"REJECTED: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 

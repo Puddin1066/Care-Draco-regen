@@ -6,6 +6,7 @@ import unittest
 
 from evidence_tagging import (
     CIRCUMSTANTIAL,
+    INCOMPLETE,
     QUALIFIED,
     RankChangeBlocked,
     TagError,
@@ -27,6 +28,7 @@ GOOD_TAG = {
     "mesh_ids": [MESH],
     "design": "combination",
     "phase": 3,
+    "outcome": "MOCK primary endpoint met",
     "source": "MOCK fixture citation",
     "curated_by": "test",
 }
@@ -53,18 +55,58 @@ def tags(**overrides):
 
 
 class ParseTagTests(unittest.TestCase):
-    def test_incomplete_tags_are_rejected(self):
+    def test_malformed_tags_are_rejected(self):
         for bad in (
-            {"drugs": ["Metformin"]},
-            {"mesh_ids": []},
-            {"mesh_ids": ["diabetes"]},
             {"design": "association"},
             {"source": ""},
             {"curated_by": ""},
-            {"phase": "x"},
         ):
             with self.assertRaises(TagError, msg=bad):
                 parse_tag("NCT00000001", {**GOOD_TAG, **bad})
+        with self.assertRaises(TagError):
+            parse_tag("not-an-nct", GOOD_TAG)
+
+    def test_complete_tag_has_no_missing_fields(self):
+        self.assertEqual(parse_tag("NCT00000001", GOOD_TAG).missing_fields, [])
+
+    def test_each_required_field_is_reported_when_missing(self):
+        cases = {
+            "pair": {"drugs": ["Metformin"]},
+            "indication": {"mesh_ids": []},
+            "phase": {"phase": None},
+            "outcome": {"outcome": ""},
+        }
+        for field, change in cases.items():
+            self.assertEqual(parse_tag("NCT00000001", {**GOOD_TAG, **change}).missing_fields, [field])
+        self.assertEqual(parse_tag("NCT00000001", {**GOOD_TAG, "mesh_ids": ["diabetes"]}).missing_fields, ["indication"])
+        self.assertEqual(parse_tag("NCT00000001", {**GOOD_TAG, "outcome": "unknown"}).missing_fields, ["outcome"])
+
+
+class IncompleteRecordTests(unittest.TestCase):
+    """AACT-style trial records must carry pair, indication, phase and outcome before they can affect rank."""
+
+    def test_record_missing_phase_or_outcome_is_incomplete_and_excluded(self):
+        for field, change in (("phase", {"phase": None}), ("outcome", {"outcome": ""})):
+            t = tags(**change)
+            v = classify("NCT00000001", "Metformin", "Saxagliptin", MESH, t)
+            self.assertEqual((v.label, v.reason), (INCOMPLETE, f"missing {field}"))
+            gated = gate_row(make_row("Metformin", "Saxagliptin", "NCT00000001", "3"), t)
+            self.assertEqual(gated["rd_combo_max_phase"], "", msg=field)
+            self.assertEqual(gated["clinical_signal"], "unknown", msg=field)
+            self.assertIn("NCT00000001", gated["nct_incomplete"])
+            self.assertEqual(gated["nct_qualified"], "")
+
+    def test_incomplete_record_cannot_move_rank(self):
+        rows = [
+            make_row("Metformin", "Saxagliptin", "NCT00000001", "3", draco="0.1"),
+            make_row("Drug", "Other", "NCT00000002", "1", draco="0.9"),
+        ]
+        t = tags(outcome="")
+        self.assertEqual([r["drug_a"] for r in gated_ranking(rows, t)], ["Drug", "Metformin"])
+        before = [make_row("Metformin", "Saxagliptin", draco="0.1"), rows[1]]
+        with self.assertRaises(RankChangeBlocked) as ctx:
+            check_rank_change(before, rows, t)
+        self.assertIn("incomplete", str(ctx.exception))
 
 
 class ClassifyTests(unittest.TestCase):
@@ -169,6 +211,8 @@ class DraftTagTests(unittest.TestCase):
         self.assertEqual((draft["design"], draft["phase"], draft["mesh_ids"]), ("combination", 3, ["D003920"]))
         with self.assertRaises(TagError):
             parse_tag("NCT00000001", draft)
+        draft.update(outcome="MOCK outcome", source="MOCK source", curated_by="test")
+        self.assertEqual(parse_tag("NCT00000001", draft).missing_fields, [])
 
 
 if __name__ == "__main__":
