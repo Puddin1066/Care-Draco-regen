@@ -13,43 +13,9 @@ import re
 from pathlib import Path
 
 from rank import GATES
+from drug_names import SALT_TOKENS  # noqa: F401  (re-exported for callers)
 from regen_diseases import CURATED_SEED_MESH_ALLOWLIST, norm
 
-
-SALT_TOKENS = {
-    "HCL",
-    "HYDROCHLORIDE",
-    "SODIUM",
-    "POTASSIUM",
-    "CALCIUM",
-    "MAGNESIUM",
-    "SULFATE",
-    "TARTRATE",
-    "MALEATE",
-    "FUMARATE",
-    "SUCCINATE",
-    "BESYLATE",
-    "MESYLATE",
-    "ACETATE",
-    "PHOSPHATE",
-    "CITRATE",
-    "BROMIDE",
-    "CHLORIDE",
-    "MONOHYDRATE",
-    "DIHYDRATE",
-    "HYDRATE",
-    "DIHYDROCHLORIDE",
-    "DISODIUM",
-    "DIPROPIONATE",
-    "VALERATE",
-    "PROPIONATE",
-    "HEMISUCCINATE",
-    "PAMOATE",
-    "TOSYLATE",
-    "NITRATE",
-    "OXALATE",
-    "GLUCOPHAGE",
-}
 
 STANDARD_DOSAGE_HINTS = (
     "TABLET",
