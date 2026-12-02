@@ -4,3 +4,7 @@ __pycache__/
 manifest.json
 *.csv
 private/
+collab/.session.lock
+collab/PAUSE
+collab/DISCUSSION_LOG.jsonl
+collab/transcript.txt

@@ -1,31 +1,28 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Collab discussion</title>
-<h3>Builder (Composer 2.5) / Challenger (Grok 4.7) discussion <small id="status"></small></h3>
-<div id="blocked" style="display:none;border:3px solid red;padding:8px;font-weight:bold"></div>
+<title>Agent A (Composer 2.5) / Agent B (Grok 4.7)</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 1em auto; }
+  .e { border-left: 4px solid #999; padding: 4px 10px; margin: 8px 0; }
+  .agent_a { border-color: #2a7; } .agent_b { border-color: #c52; } .human { border-color: #36c; background: #f3f6ff; }
+  pre { white-space: pre-wrap; margin: 4px 0; }
+</style>
+<h3>Agent A (Composer 2.5, builder) / Agent B (Grok 4.7, challenger)</h3>
 <div id="log"></div>
-<hr>
-<textarea id="text" rows="3" cols="80" placeholder="Interject: appended to the log as a human entry and injected into the next agent turn"></textarea><br>
-<button id="send">Send interjection</button> <span id="msg"></span>
+<textarea id="text" rows="3" style="width:100%" placeholder="Jump in: the agents read this before their next turn"></textarea>
+<button id="send">Send</button> <span id="msg"></span>
 <script>
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 async function refresh() {
   const d = await (await fetch("/api/entries")).json();
-  const box = document.getElementById("blocked");
-  const bad = d.status !== "LIVE";
-  box.style.display = bad ? "block" : "none";
-  box.innerHTML = bad ? esc(d.status + ": " + d.reason + " (source: " + d.path + ")") + "<ul>" + (d.problems || []).map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>" : "";
-  document.getElementById("status").textContent = d.status === "LIVE" ? "LIVE log " + d.path + " (integrity: " + d.integrity + ")" : "";
-  document.getElementById("log").innerHTML = d.entries.map(e => e.invalid
-    ? `<div style="border:2px solid red;color:red"><b>${e.id} [${esc(e.ts)}] INVALID ${esc(e.author)} / ${esc(e.type)}</b>: content withheld<ul>${e.problems.map(p => "<li>" + esc(p) + "</li>").join("")}</ul></div>`
-    : `<div><b>${e.id} [${e.ts}] ${e.author} / ${esc(e.model)} / ${e.type} (thread ${e.thread}, cycle ${e.cycle})</b><pre>${esc(e.body)}</pre></div>`
-  ).join("");
+  const entries = d.entries;
+  document.getElementById("log").innerHTML = d.status === "BLOCKED" ? `<div style="border:3px solid red;padding:8px;font-weight:bold">${esc(d.message)}</div>` : entries.map(e =>
+    `<div class="e ${e.author}"><b>#${e.n} ${e.ts} ${e.author} (${esc(e.model)})</b><pre>${esc(e.body)}</pre></div>`).join("");
 }
 document.getElementById("send").onclick = async () => {
   const r = await fetch("/api/interject", {method: "POST", headers: {"Content-Type": "application/json", "X-Collab-View": "1"},
     body: JSON.stringify({text: document.getElementById("text").value})});
-  const j = await r.json();
-  document.getElementById("msg").textContent = r.ok ? "recorded " + j.id : "error: " + j.error;
+  document.getElementById("msg").textContent = r.ok ? "sent" : "error";
   if (r.ok) { document.getElementById("text").value = ""; refresh(); }
 };
 refresh(); setInterval(refresh, 2000);
