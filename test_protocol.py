@@ -127,6 +127,14 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNotNone(protocol.confirmation_error("agent_b", B_CONFIRM.replace("test_evidence_tagging.py", "nope.py"), self.root))
         self.assertIsNotNone(protocol.confirmation_error("agent_b", B_CONFIRM.replace("a trial missing phase or outcome is incomplete and cannot move rank", "ok"), self.root))
 
+    def test_logistics_in_confirmation_or_decision_rationale_is_rejected(self):
+        for topic in ("household limits", "two-account structure", "submission cap"):
+            confirm = A_CONFIRM.replace("Linkage: aact_ingest", f"Linkage: {topic}; aact_ingest")
+            self.assertIn("logistics", protocol.confirmation_error("agent_a", confirm, self.root))
+        logistics_decision = DECISION.replace("the ranking already excludes", "the household limits mean the ranking already excludes")
+        self.assertIsNone(protocol.decision_record(logistics_decision))
+        self.assertIsNotNone(protocol.decision_record(DECISION))
+
     def test_log_refuses_non_conforming_turn_once_objective_is_seeded(self):
         log.append_checked("agent_a", "before seed, no confirmation needed", self.path, self.root)
         log.append("human", f"{protocol.OBJECTIVE_MARKER} (seed)", self.path)

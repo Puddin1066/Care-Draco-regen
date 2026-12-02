@@ -37,20 +37,17 @@ const PATH_RE = /(?:https?:\/\/\S+|(?:[\w.-]+\/)*[\w.-]+\.(?:py|csv|json|jsonl|m
 
 const chip = (label, text) => `<span class="chip" data-full="${esc(text)}" data-label="${esc(label)}">${esc(label)}</span>`;
 function inline(text) {
-  const bold = s => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
-  return text.split(/(`[^`\n]+`)/).map(part => {
+  const chips = [];
+  const hold = html => `\u0000${chips.push(html) - 1}\u0000`;
+  const marked = text.split(/(`[^`\n]+`)/).map(part => {
     if (/^`[^`\n]+`$/.test(part)) {
       const code = part.slice(1, -1);
-      return /^NCT\d{8}$|^D\d{6}$/.test(code) ? esc(code) : chip(PATH_RE.test(code) ? "file" : "ref", code);
+      PATH_RE.lastIndex = 0;
+      return /^NCT\d{8}$|^D\d{6}$/.test(code) ? code : hold(chip(PATH_RE.test(code) ? "file" : (code.length <= 28 && !/[{}]/.test(code) ? code : "ref"), code));
     }
-    let out = "", last = 0, m;
-    PATH_RE.lastIndex = 0;
-    while ((m = PATH_RE.exec(part))) {
-      out += bold(part.slice(last, m.index)) + chip(/^https?:/.test(m[0]) ? "link" : "file", m[0]);
-      last = m.index + m[0].length;
-    }
-    return out + bold(part.slice(last));
+    return part.replace(PATH_RE, m => hold(chip(/^https?:/.test(m) ? "link" : "file", m)));
   }).join("");
+  return esc(marked).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\u0000(\d+)\u0000/g, (_, i) => chips[+i]);
 }
 
 const tech = (kind, lines) =>
@@ -90,11 +87,57 @@ function renderBody(body) {
   flushAll();
   return html.join("");
 }
+
+// Scaffolding filter: agent task templates, checklists, placeholders and wiring language are not part of the discussion.
+const SEED_KEEP = /^\*\*(Output target|Surfacing 12|Goal of the pipeline|Selection step|Every round must|Next turns)/;
+const SCAFFOLD_HEAD = /objective confirmation|round protocol|turn guidance|standing objective|required fields|rules verified|decision template/i;
+const SCAFFOLD_LINE = [/^\s*(File|Fields|Linkage|Module|Asserts):/, /^\s*- \[[ x]\]/, /^Agent [AB]:\s/];
+const SCAFFOLD_SENTENCE = [
+  /<[a-z][a-z0-9 _\/.-]*>/i,
+  /\be\.g\.,?\s+`?[\w.\/-]+\.(py|csv|json|jsonl|md|mdc)\b/,
+  /python3 -m collab\./, /\bcollab\.(log|protocol|terminal|live_view)\b/, /collab\/(OBJECTIVE|DISCUSSION_LOG|work\/round)/,
+  /objective confirmation/i, /\bcare-discussion\b/, /\bread `?collab\//i,
+];
+const isScaffoldSentence = t => SCAFFOLD_SENTENCE.some(r => r.test(t));
+const stripExamples = t => t.replace(/\s*\(e\.g\.[^)]*\)/g, m => isScaffoldSentence(m) ? "" : m);
+
+function filterBody(body, author) {
+  const hidden = [], kept = [];
+  const lines = String(body).split("\n");
+  if (/^# Standing objective/.test(lines[0])) {
+    kept.push("#### Standing objective set", "");
+    for (const para of lines.slice(1).join("\n").split(/\n\s*\n/))
+      (SEED_KEEP.test(para.trim()) ? kept : hidden).push(para.trim());
+    return {text: kept.join("\n\n"), hidden: hidden.filter(Boolean)};
+  }
+  let inFence = 0, skipLevel = 0, firstProse = 1;
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) { inFence = !inFence; (skipLevel ? hidden : kept).push(line); continue; }
+    const h = !inFence && line.match(/^(#{1,6})\s+(.*)/);
+    if (h && skipLevel && h[1].length <= skipLevel) skipLevel = 0;
+    if (h && !skipLevel && SCAFFOLD_HEAD.test(h[2])) skipLevel = h[1].length;
+    if (skipLevel) { hidden.push(line); continue; }
+    if (inFence || !line.trim()) { kept.push(line); continue; }
+    if (SCAFFOLD_LINE.some(r => r.test(line)) && !(author === "human" && firstProse)) { hidden.push(line); continue; }
+    const marker = (line.match(/^\s*(?:[-*]\s+|#{1,6}\s+)/) || [""])[0];
+    const sentences = stripExamples(line.slice(marker.length)).split(/(?<=[.!?])\s+(?=[A-Z(*`#])/);
+    const good = sentences.filter(t => !isScaffoldSentence(t));
+    if (good.length < sentences.length) hidden.push(sentences.filter(isScaffoldSentence).join(" "));
+    if (good.length) { kept.push(marker + good.join(" ")); firstProse = 0; }
+  }
+  return {text: kept.join("\n"), hidden};
+}
+
+function renderEntry(e) {
+  const f = filterBody(e.body, e.author);
+  const note = f.hidden.length ? tech("Task scaffolding hidden", f.hidden) : "";
+  return renderBody(f.text) + note;
+}
 // END render
 
 function entryHtml(e) {
   return `<div class="e ${esc(e.author)}"><div class="who"><b>${ROLE[e.author] || esc(e.author)}</b> · ${esc(e.model)}` +
-    `<span class="ts">#${e.n} ${esc(e.ts)}</span></div>${renderBody(e.body)}</div>`;
+    `<span class="ts">#${e.n} ${esc(e.ts)}</span></div>${renderEntry(e)}</div>`;
 }
 const openIds = new Set();
 async function refresh() {

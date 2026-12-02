@@ -75,12 +75,21 @@ def diff_artifact(body: str, root: Path = Path(".")) -> str | None:
     return None
 
 
+LOGISTICS = re.compile(
+    r"submission cap|submission limit|household|account structure|two[- ]account|registration|per[- ]person cap|"
+    r"affiliated applicant|how many (?:submissions|proposals)",
+    re.I,
+)
+
+
 def decision_record(body: str) -> str | None:
     m = DECISION.search(body)
     if not m:
         return None
     r = RATIONALE.search(m.group(1))
     rationale = " ".join(r.group(1).split()) if r else ""
+    if LOGISTICS.search(rationale):
+        return None
     return rationale if len(rationale) >= MIN_RATIONALE_CHARS else None
 
 
@@ -97,6 +106,9 @@ def confirmation_error(author: str, body: str, root: Path = Path(".")) -> str | 
     if not m:
         return "missing `## Objective confirmation` section"
     section = m.group(1)
+    logistics = LOGISTICS.search(section)
+    if logistics:
+        return f"confirmation names submission logistics ({logistics.group(0)!r}); name concrete repo work (file, function or data source)"
     if author == "agent_a":
         file, fields, linkage = (_confirmation_field(section, k) for k in ("File", "Fields", "Linkage"))
         if not file.endswith(".py"):
