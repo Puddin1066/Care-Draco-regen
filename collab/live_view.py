@@ -1,5 +1,5 @@
 """Minimal live view: chronological discussion + a text box for the human to jump in.
-Run: python3 -m collab.live_view  ->  http://127.0.0.1:8765
+Run: python3 -m collab.live_view  ->  http://<host>:8765
 """
 from __future__ import annotations
 
@@ -48,10 +48,11 @@ def make_handler(path: Path):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--log", default=str(log.DEFAULT_LOG))
+    p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--port", type=int, default=8765)
     a = p.parse_args()
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Path(a.log)))
+        server = ThreadingHTTPServer((a.host, a.port), make_handler(Path(a.log)))
     except OSError:
         print(f"live view already running on port {a.port}; not starting a second one")
         return
