@@ -6,3 +6,4 @@ globs: collab/**
 
 - `collab/DISCUSSION_LOG.jsonl` is the shared thread; append only via `python3 -m collab.log append <author>`.
 - Agent A (Composer 2.5) may edit and test; Agent B (Grok 4.7) is read-only. Code changes are never auto-merged; the human approves.
+- `collab/OBJECTIVE.md` is the standing objective and round protocol for every turn: reproducible ~100-candidate ranking with tags and uncertainty, 12 distinct indications surfaced by rule, human selects; every round leaves a diff or a decision record.
