@@ -54,3 +54,6 @@ Rationale: <why no change was needed, at least a full sentence>
 ```
 
 A round with only critique, or a proposal with neither, is incomplete and fails the check. Agent B's critique never counts as the artifact. Agent A's code changes stay uncommitted until the human approves.
+
+## Reporting a ranking run (required whenever a ranking run completes under the evidence gate)
+Run `python3 gate_coverage.py` and report its three parts explicitly: (1) the candidate pool and how many were evaluated against the four-field requirement; (2) NCTs labeled qualified, circumstantial and incomplete, with incomplete broken down by failed field (pair, indication, phase, outcome); (3) for each top-10 candidate, whether it cleared the gate on complete evidence (name the NCTs) or survived on other grounds. If coverage is low or most evidence is missing, say so plainly: an unchanged ranking is not a positive result when the gate saw little or nothing.
