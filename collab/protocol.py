@@ -23,6 +23,12 @@ ALLOWED_TYPES = {
     ORCHESTRATOR: {CHECK, HALT},
 }
 
+# Artifacts every substantive turn must carry. Single source of truth for validators, log ingestion and the live view.
+REQUIRED_SECTIONS = {
+    WORK: ("summary", "evidence", "responds_to", "agrees"),
+    REVIEW: ("critique", "next_action", "stop_condition"),
+}
+
 STOP_KINDS = ("passing_test", "agreed_decision", "human_tiebreak")
 HALT_REASONS = (
     "STOP_MET",
@@ -43,6 +49,18 @@ _REFERENCE_RE = re.compile(r"`[^`]+`|\bE\d{4}\b")
 
 class EntryError(ValueError):
     """Raised when an entry body breaks the protocol."""
+
+
+def missing_sections(type_: str, body: str) -> list[str]:
+    """Required artifacts absent (or empty) in a body of this entry type; [] for types with no requirement."""
+    required = REQUIRED_SECTIONS.get(type_, ())
+    if not required:
+        return []
+    try:
+        sections = parse_sections(body)
+    except EntryError as exc:
+        return [str(exc)]
+    return [name for name in required if not sections.get(name)]
 
 
 def parse_sections(body: str) -> dict[str, str]:
@@ -142,7 +160,7 @@ def validate_review(body: str, ctx: ReviewContext) -> ParsedReview:
     """Agent B's entry must carry the three required artifacts: critique, next_action, stop_condition."""
     errors: list[str] = []
     sections = parse_sections(body)
-    for name in ("critique", "next_action", "stop_condition"):
+    for name in REQUIRED_SECTIONS[REVIEW]:
         _require(bool(sections.get(name)), f"missing required section '## {name}'", errors)
     if errors:
         raise EntryError("; ".join(errors))
@@ -177,7 +195,7 @@ def validate_review(body: str, ctx: ReviewContext) -> ParsedReview:
 def validate_work(body: str, ctx: ReviewContext) -> dict[str, str]:
     errors: list[str] = []
     sections = parse_sections(body)
-    for name in ("summary", "evidence", "responds_to", "agrees"):
+    for name in REQUIRED_SECTIONS[WORK]:
         _require(bool(sections.get(name)), f"missing required section '## {name}'", errors)
     if errors:
         raise EntryError("; ".join(errors))

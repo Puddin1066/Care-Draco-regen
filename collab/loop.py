@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 
 from collab import repo_state
+from collab.human import record_human
 from collab.log import DEFAULT_LOG, DiscussionLog, Entry, LogIntegrityError
 from collab.prompts import build_prompt
 from collab.protocol import (
@@ -82,9 +83,7 @@ class ReviewLoop:
         return self.log.append(HUMAN, OPEN, body, thread, 0)
 
     def human_entry(self, decision: str, closes_thread: bool, guidance: str = "") -> Entry:
-        state = derive_state(self.log.verify())
-        body = f"## decision\ncloses_thread: {_yes_no(closes_thread)}\ntext: {decision}\n\n## guidance\n{guidance}\n"
-        return self.log.append(HUMAN, HUMAN_ENTRY, body, state.thread, state.cycle)
+        return record_human(self.log, decision, closes_thread, guidance or decision)
 
     def run(self) -> LoopResult:
         try:
@@ -100,6 +99,8 @@ class ReviewLoop:
                 if result:
                     return result
                 state = derive_state(self.log.verify(), state.thread)
+                if state.closed_by_human:
+                    return LoopResult("CLOSED_BY_HUMAN", "a human closed this thread mid-run")
         except LogIntegrityError as exc:
             return self._halt_without_log("LOG_INTEGRITY", str(exc))
 

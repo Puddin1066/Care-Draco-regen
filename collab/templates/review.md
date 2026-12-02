@@ -3,6 +3,9 @@
 - C2 [unproven]: <exactly what is asserted but not demonstrated, naming `file_or_claim` or E0003>
 (or, only if you found nothing: one line "NO_ISSUES: <the specific checks you ran and what they showed>")
 
+## alternatives
+<optional: other explanations, designs or candidates the builder should consider, and why>
+
 ## next_action
 assignee: <agent_a | agent_b   (exactly one; "none" only if the stop condition is met)>
 task: <one specific task>
