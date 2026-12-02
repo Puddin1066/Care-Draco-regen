@@ -47,3 +47,12 @@ A halted thread stays halted until a human records a `HUMAN` entry: `python -m c
 ## Security note
 The orchestrator runs B's `verify_command` through the shell with your privileges. The command is written to
 the log before it runs, so it is auditable, but read it if you do not trust the agent environment.
+
+## Agent launch and models
+Both agents are text models launched as separate `cursor-agent -p` processes (voice-capable models are not used).
+User-chosen pins live in `collab/runners.py` (`AGENT_MODELS`) and are mirrored in `.cursor/agents/*.md`:
+A (builder) `composer-2.5` (Composer 2.5), B (challenger) `grok-4.7-medium` (Grok 4.7, standard, medium effort).
+Override with `COLLAB_AGENT_A_MODEL` / `COLLAB_AGENT_B_MODEL`, or replace the whole command with
+`COLLAB_AGENT_A_CMD` / `COLLAB_AGENT_B_CMD` (the logged model is read from its `--model` flag).
+Every `WORK` and `REVIEW` entry header records `model=<id>`, covered by the entry hash, and the log rejects agent
+entries without one. Authenticate with `CURSOR_API_KEY`. Check the launch first: `python -m collab.loop dry-run --live`.

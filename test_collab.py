@@ -116,6 +116,42 @@ class TestProtocol(unittest.TestCase):
         self.assertFalse(critiques_match(a, "- C1 [wrong]: `lincs_reversal.py` percentile uses the wrong gene universe for heart failure"))
 
 
+class TestAgentLaunchConfig(unittest.TestCase):
+    @staticmethod
+    def frontmatter_model(path):
+        m = re.search(r"^model: (\S+)", Path(path).read_text(), re.M)
+        return m.group(1)
+
+    def test_models_pinned_identically_in_agent_files_and_runners(self):
+        from collab.runners import AGENT_MODELS
+        self.assertEqual(self.frontmatter_model(".cursor/agents/agent-a-builder.md"), AGENT_MODELS[AGENT_A])
+        self.assertEqual(self.frontmatter_model(".cursor/agents/agent-b-challenger.md"), AGENT_MODELS[AGENT_B])
+
+    def test_builder_and_challenger_use_different_models(self):
+        from collab.runners import AGENT_MODELS
+        self.assertNotEqual(AGENT_MODELS[AGENT_A], AGENT_MODELS[AGENT_B])
+
+    def test_default_command_carries_pinned_model_and_env_overrides_win(self):
+        from collab.runners import command_for
+        self.assertIn("--model composer-2.5", command_for(AGENT_A, {}))
+        self.assertIn("--model grok-4.7-medium", command_for(AGENT_B, {}))
+        self.assertEqual(command_for(AGENT_A, {"COLLAB_AGENT_A_CMD": "my-agent --x"}), "my-agent --x")
+        self.assertIn("--model other", command_for(AGENT_B, {"COLLAB_AGENT_B_MODEL": "other"}))
+
+    def test_model_logged_is_read_from_the_command_that_runs(self):
+        from collab.runners import model_for
+        self.assertEqual(model_for(AGENT_A, {}), "composer-2.5")
+        self.assertEqual(model_for(AGENT_B, {}), "grok-4.7-medium")
+        self.assertEqual(model_for(AGENT_A, {"COLLAB_AGENT_A_CMD": "x -p --model foo-1"}), "foo-1")
+        self.assertEqual(model_for(AGENT_A, {"COLLAB_AGENT_A_CMD": "x -p"}), "unspecified")
+
+    def test_dry_run_reports_missing_binary_without_touching_a_log(self):
+        from collab.preflight import check_agent
+        c = check_agent(AGENT_A, env={"COLLAB_AGENT_A_CMD": "definitely-not-installed-xyz -p"})
+        self.assertFalse(c.ok)
+        self.assertFalse(c.binary_found)
+
+
 class TestLog(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -132,8 +168,8 @@ class TestLog(unittest.TestCase):
 
     def test_chain_detects_edit_and_truncation(self):
         self.log.append("human", "OPEN", "## goal\ng", "T001", 0)
-        self.log.append(AGENT_A, WORK, "first", "T001", 1)
-        self.log.append(AGENT_A, WORK, "second", "T001", 1)
+        self.log.append(AGENT_A, WORK, "first", "T001", 1, "m")
+        self.log.append(AGENT_A, WORK, "second", "T001", 1, "m")
         self.assertEqual(len(self.log.verify()), 3)
         original = self.log.path.read_text()
         self.log.path.write_text(original.replace("first", "edited"))
@@ -145,9 +181,22 @@ class TestLog(unittest.TestCase):
         with self.assertRaises(LogIntegrityError):
             self.log.verify()
 
+    def test_agent_entries_must_name_a_model(self):
+        with self.assertRaises(LogIntegrityError):
+            self.log.append(AGENT_A, WORK, "x", "T001", 1)
+        e = self.log.append(AGENT_A, WORK, "x", "T001", 1, "composer-2.5")
+        self.assertIn("model=composer-2.5", self.log.path.read_text())
+        self.assertEqual(self.log.verify()[0].model, e.model)
+
+    def test_model_is_covered_by_the_hash(self):
+        self.log.append(AGENT_A, WORK, "x", "T001", 1, "composer-2.5")
+        self.log.path.write_text(self.log.path.read_text().replace("composer-2.5", "grok-4.7-medium"))
+        with self.assertRaises(LogIntegrityError):
+            self.log.verify()
+
     def test_reserved_markers_rejected(self):
         with self.assertRaises(LogIntegrityError):
-            self.log.append(AGENT_A, WORK, "<<<ENTRY id=E0009", "T001", 1)
+            self.log.append(AGENT_A, WORK, "<<<ENTRY id=E0009", "T001", 1, "m")
 
 
 class TestLoop(unittest.TestCase):
@@ -163,6 +212,11 @@ class TestLoop(unittest.TestCase):
                 (root / "done.flag").write_text("ok")
             return work(cycle)
         return a
+
+    def test_every_agent_entry_records_its_runner_model(self):
+        env, _ = self.run_env(self.a_creates_flag_on(1), lambda c, r: review(met="yes", assignee="none"))
+        models = {(e.author, e.model) for e in env.log.verify() if e.author in ("agent_a", "agent_b")}
+        self.assertEqual(models, {("agent_a", "mock-runner"), ("agent_b", "mock-runner")})
 
     def test_stop_met_in_first_cycle_halts_and_escalates(self):
         env, res = self.run_env(self.a_creates_flag_on(1), lambda c, r: review(met="yes", assignee="none"))

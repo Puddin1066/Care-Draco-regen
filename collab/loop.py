@@ -125,7 +125,7 @@ class ReviewLoop:
         except MalformedEntry as exc:
             return self._halt(thread, state.cycle, "MALFORMED_ENTRY", str(exc))
         agrees = validate_work(work_body, ReviewContext(prev, cycle))["agrees"].split()[0]
-        self.log.append(AGENT_A, WORK, work_body, thread, cycle)
+        self.log.append(AGENT_A, WORK, work_body, thread, cycle, self.runners[AGENT_A].model)
 
         before = repo_state.work_digest(self.cwd)
         state = derive_state(self.log.verify(), thread)
@@ -140,7 +140,7 @@ class ReviewLoop:
             return self._halt(thread, cycle, "MALFORMED_ENTRY", str(malformed))
 
         review = validate_review(review_body, ReviewContext(prev, cycle))
-        self.log.append(AGENT_B, REVIEW, review_body, thread, cycle)
+        self.log.append(AGENT_B, REVIEW, review_body, thread, cycle, self.runners[AGENT_B].model)
         met, check_body = self._check(review, agrees)
         self.log.append(ORCHESTRATOR, CHECK, check_body, thread, cycle)
         return self._decide(thread, cycle, review, met)
@@ -246,6 +246,8 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--closes", choices=("yes", "no"), required=True)  # pragma: allowlist secret
     h.add_argument("--guidance", default="")
     sub.add_parser("status")
+    d = sub.add_parser("dry-run", help="resolve and check both agent launches without touching the log")
+    d.add_argument("--live", action="store_true", help="also launch each agent once with a trivial prompt")  # pragma: allowlist secret
     v = sub.add_parser("verify")
     v.add_argument("--git-base", default="HEAD")
     a = p.parse_args(argv)
@@ -256,6 +258,12 @@ def main(argv: list[str] | None = None) -> int:
         log.verify_git_prefix(a.git_base)
         print(f"log OK: {n} entries, hash chain intact, append-only vs {a.git_base}")
         return 0
+    if a.cmd == "dry-run":
+        from collab.preflight import preflight, render
+
+        checks = preflight(a.live)
+        print(render(checks))
+        return 0 if all(c.ok for c in checks) else 1
     if a.cmd == "status":
         print(_status(log))
         return 0

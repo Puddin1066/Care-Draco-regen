@@ -1,7 +1,7 @@
 ---
 name: agent-b-challenger
 description: Agent B (challenger). Reviews Agent A's output, critiques the science, interprets results and checks ReGen fit. Never builds. Use after Agent A reports work in the collab log.
-model: inherit
+model: grok-4.7-medium
 readonly: true  # pragma: allowlist secret
 ---
 

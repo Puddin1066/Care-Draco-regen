@@ -13,14 +13,16 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from collab.protocol import ALLOWED_TYPES
+from collab.protocol import AGENT_A, AGENT_B, ALLOWED_TYPES
 
 DEFAULT_LOG = Path("collab/DISCUSSION_LOG.txt")
 GENESIS = "GENESIS"
+NO_MODEL = "none"
+AGENT_AUTHORS = (AGENT_A, AGENT_B)
 
 _HEADER_RE = re.compile(
     r"^<<<ENTRY id=(?P<id>E\d{4}) seq=(?P<seq>\d+) ts=(?P<ts>\S+) thread=(?P<thread>\S+) "
-    r"cycle=(?P<cycle>\d+) author=(?P<author>\S+) type=(?P<type>\S+) prev=(?P<prev>\S+)$"
+    r"cycle=(?P<cycle>\d+) author=(?P<author>\S+) type=(?P<type>\S+)(?: model=(?P<model>\S+))? prev=(?P<prev>\S+)$"
 )
 _FOOTER_RE = re.compile(r"^>>>END (?P<id>E\d{4}) hash=(?P<hash>[0-9a-f]{64})$")
 
@@ -41,12 +43,15 @@ class Entry:
     prev: str
     body: str
     hash: str
+    model: str = ""
 
     @property
     def header(self) -> str:
         return (
             f"<<<ENTRY id={self.id} seq={self.seq} ts={self.ts} thread={self.thread} "
-            f"cycle={self.cycle} author={self.author} type={self.type} prev={self.prev}"
+            f"cycle={self.cycle} author={self.author} type={self.type}"
+            + (f" model={self.model}" if self.model else "")
+            + f" prev={self.prev}"
         )
 
 
@@ -89,7 +94,7 @@ class DiscussionLog:
                 Entry(
                     id=m["id"], seq=int(m["seq"]), ts=m["ts"], thread=m["thread"], cycle=int(m["cycle"]),
                     author=m["author"], type=m["type"], prev=m["prev"],
-                    body="\n".join(lines[i + 1 : j]), hash=footer["hash"],
+                    body="\n".join(lines[i + 1 : j]), hash=footer["hash"], model=m["model"] or "",
                 )
             )
             i = j + 1
@@ -108,6 +113,8 @@ class DiscussionLog:
                 raise LogIntegrityError(f"{e.id}: content hash mismatch (entry was edited)")
             if e.type not in ALLOWED_TYPES.get(e.author, set()):
                 raise LogIntegrityError(f"{e.id}: author {e.author} may not write {e.type} (role separation)")
+            if e.author in AGENT_AUTHORS and e.model in ("", NO_MODEL):
+                raise LogIntegrityError(f"{e.id}: agent entries must record the model that produced them")
             if e.ts < last_ts:
                 raise LogIntegrityError(f"{e.id}: timestamp goes backwards")
             prev, last_ts = e.hash, e.ts
@@ -124,11 +131,13 @@ class DiscussionLog:
         if not current.startswith(shown.stdout):
             raise LogIntegrityError(f"working log is not an append-only extension of {ref}")
 
-    def append(self, author: str, type_: str, body: str, thread: str, cycle: int) -> Entry:
+    def append(self, author: str, type_: str, body: str, thread: str, cycle: int, model: str = NO_MODEL) -> Entry:
         if type_ not in ALLOWED_TYPES.get(author, set()):
             raise LogIntegrityError(f"author {author} may not write {type_} entries")
         if re.search(r"^(<<<ENTRY |>>>END )", body, re.M):
             raise LogIntegrityError("entry body contains reserved log markers")
+        if author in AGENT_AUTHORS and model in ("", NO_MODEL):
+            raise LogIntegrityError(f"{author} entries must name the model that produced them")
         body = body.strip("\n")
         self.path.parent.mkdir(parents=True, exist_ok=True)  # pragma: allowlist secret
         with self.path.open("a+", encoding="utf-8") as fh:
@@ -138,7 +147,7 @@ class DiscussionLog:
                 prev = existing[-1].hash if existing else GENESIS
                 seq = len(existing) + 1
                 ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                draft = Entry(f"E{seq:04d}", seq, ts, thread, cycle, author, type_, prev, body, "")
+                draft = Entry(f"E{seq:04d}", seq, ts, thread, cycle, author, type_, prev, body, "", model)
                 entry = Entry(**{**draft.__dict__, "hash": _hash(draft.header, body)})
                 fh.seek(0, 2)
                 fh.write(_render(entry))

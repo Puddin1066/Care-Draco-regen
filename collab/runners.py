@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shlex
 import subprocess
 from pathlib import Path
@@ -12,14 +13,30 @@ from collab.protocol import AGENT_A, AGENT_B
 ENTRY_BEGIN = "=====ENTRY_BEGIN====="
 ENTRY_END = "=====ENTRY_END====="
 
-# Defaults assume the Cursor CLI in headless print mode. Override per agent with
-# COLLAB_AGENT_A_CMD / COLLAB_AGENT_B_CMD (shell-style string; the prompt is appended as the last
-# argument unless the string contains {prompt}).
-DEFAULT_COMMANDS = {
-    AGENT_A: "cursor-agent -p --force --output-format text",
-    AGENT_B: "cursor-agent -p --output-format text",
+# Explicit user choices (text models, no voice models): builder Composer 2.5, challenger Grok 4.7.
+# Pinned in .cursor/agents/*.md too; test_collab.py fails if the two places drift apart.
+AGENT_MODELS = {
+    AGENT_A: "composer-2.5",  # builder: Composer 2.5
+    AGENT_B: "grok-4.7-medium",  # challenger: Grok 4.7 (standard, non-fast, medium effort)
 }
+MODEL_ENV_VARS = {AGENT_A: "COLLAB_AGENT_A_MODEL", AGENT_B: "COLLAB_AGENT_B_MODEL"}
 ENV_VARS = {AGENT_A: "COLLAB_AGENT_A_CMD", AGENT_B: "COLLAB_AGENT_B_CMD"}
+CLI = "cursor-agent -p --force --output-format text"
+_MODEL_FLAG = re.compile(r"--model[ =](\S+)")
+
+
+def command_for(role: str, env: dict | None = None) -> str:
+    """COLLAB_AGENT_<A|B>_CMD wins; otherwise the Cursor CLI with this agent's pinned model.
+    The prompt is appended as the last argument unless the command contains {prompt}."""
+    env = env if env is not None else os.environ
+    pinned = env.get(MODEL_ENV_VARS[role], AGENT_MODELS[role])
+    return env.get(ENV_VARS[role]) or f"{CLI} --model {pinned}"
+
+
+def model_for(role: str, env: dict | None = None) -> str:
+    """The model recorded in the log is read from the command that will actually run."""
+    m = _MODEL_FLAG.search(command_for(role, env))
+    return m.group(1) if m else "unspecified"
 
 
 class RunnerError(RuntimeError):
@@ -27,6 +44,8 @@ class RunnerError(RuntimeError):
 
 
 class AgentRunner(Protocol):
+    model: str
+
     def run(self, role: str, prompt: str) -> str: ...
 
 
@@ -40,7 +59,8 @@ def extract_entry(output: str) -> str:
 
 
 class CommandRunner:
-    def __init__(self, command: str, cwd: str | Path = ".", timeout_s: int = 3600):
+    def __init__(self, command: str, cwd: str | Path = ".", timeout_s: int = 3600, model: str = "unspecified"):
+        self.model = model
         self.argv = shlex.split(command)
         self.cwd = str(cwd)
         self.timeout_s = timeout_s
@@ -60,8 +80,7 @@ class CommandRunner:
 
 def runners_from_env(cwd: str | Path = ".") -> dict[str, AgentRunner]:
     return {
-        role: CommandRunner(os.environ.get(ENV_VARS[role], default), cwd=cwd)
-        for role, default in DEFAULT_COMMANDS.items()
+        role: CommandRunner(command_for(role), cwd=cwd, model=model_for(role)) for role in AGENT_MODELS
     }
 
 
@@ -70,7 +89,8 @@ class MockRunner:
 
     MOCK_TAG = "[MOCK RUNNER - scripted reply, not a real agent]"
 
-    def __init__(self, script: Callable[[str, str], str]):
+    def __init__(self, script: Callable[[str, str], str], model: str = "mock-runner"):
+        self.model = model
         self.script = script
         self.calls: list[tuple[str, str]] = []
 

@@ -1,7 +1,7 @@
 ---
 name: agent-a-builder
 description: Agent A (builder). Builds, tests and maintains the CARE pipeline. Never reviews its own work. Use when the collab loop assigns a build task.
-model: inherit
+model: composer-2.5
 ---
 
 You are Agent A, the builder. Read and follow `collab/roles/agent_a_builder.md` and `collab/PROTOCOL.md`.
