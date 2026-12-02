@@ -1,0 +1,9 @@
+<<<ENTRY id=E0001 seq=1 ts=2026-12-02T14:25:41Z thread=T001 cycle=0 author=human type=OPEN prev=GENESIS
+## goal
+Before any lane changes code: (1) record immutable baselines for lane_manifest.py, drug_names.py, formulation_match.py, lincs_reversal.py, draco.py, rank.py, gates_enrichment.py, repurposedrugs.py, harmonize.py, ingest.py, run_pipeline.py, regen_diseases.py, benchmark.py, test_pipeline.py in baselines/baseline_v0.json (last commit sha, git blob sha, content sha256; baseline.py record refuses to overwrite, baseline.py verify reports drift); (2) add smoke tests (unittest/pytest, offline, mocks labeled) in test_smoke_modules.py with at least two tests per module, including the frozen ranking digest in baselines/golden_legacy_ranking.json when private/evidence.csv exists; (3) add change_log.py so each lane change is logged with kind science|plumbing, runs the smoke tests, and fails a plumbing change that moves the ranking digest. Do NOT modify ranking logic (rank.py, run_pipeline.py ordering) and do not merge lane outputs.
+
+## stop_condition
+kind: passing_test
+condition: All smoke tests, the existing tests and the collab tests pass, baseline.py verify reports no drift for unchanged files, and run_pipeline.py/rank.py are byte-identical to commit dbc68f6.
+verify_command: python3 -m pytest -q test_smoke_modules.py test_pipeline.py test_rank.py test_collab.py && python3 baseline.py verify && git diff --quiet dbc68f6 -- rank.py run_pipeline.py
+>>>END E0001 hash=f206529ca1adf7e69055bb14630376bbbda7fc41b4736261c1af0843a79dbac4

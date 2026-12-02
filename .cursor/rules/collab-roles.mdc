@@ -1,0 +1,9 @@
+---
+description: Builder/challenger role separation and the discussion log as the only source of truth
+alwaysApply: false
+globs: collab/**
+---
+
+- `collab/DISCUSSION_LOG.txt` is append-only and hash-chained. Never edit it by hand; use `python -m collab.loop`.
+- Agent A builds; Agent B challenges. No agent does both. See `collab/PROTOCOL.md`.
+- Every review ends with critique, one testable next action for exactly one agent, and a stop condition.
