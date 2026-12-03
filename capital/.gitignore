@@ -1,0 +1,7 @@
+*.jsonl
+.env
+.env.*
+!.env.example
+runtime/
+*.sqlite*
+__pycache__/
