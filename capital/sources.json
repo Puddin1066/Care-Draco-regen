@@ -1,0 +1,27 @@
+[
+  {
+    "name": "SEC Form D",
+    "url": "https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets",
+    "status": "connector_written_unverified"
+  },
+  {
+    "name": "SEC ADV",
+    "url": "https://adviserinfo.sec.gov/adv",
+    "status": "pending"
+  },
+  {
+    "name": "SBA SBIC",
+    "url": "https://www.sba.gov/partners/sbics",
+    "status": "pending"
+  },
+  {
+    "name": "NIH RePORTER",
+    "url": "https://api.reporter.nih.gov/",
+    "status": "pending"
+  },
+  {
+    "name": "SBIR",
+    "url": "https://www.sbir.gov/awards",
+    "status": "pending"
+  }
+]
