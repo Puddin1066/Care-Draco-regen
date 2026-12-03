@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""Apply the Regen nomination filters to the six-factor scored cloud top 50.
+"""Apply the Regen nomination filters to the six-factor scored cloud table.
 
 Second-stage post-processing only. Weights, scoring and the cloud ranking are untouched.
+There is NO seriousness / serious-indication filter: no triplet is dropped for its condition.
 
 Rules
   1. US absence (hard filter): drop pairs already approved as a US combination for any
-     indication (us_combo, us_and_foreign_combo).
+     indication (us_combo, us_and_foreign_combo, and foreign-flag rows later found to be
+     FDA-approved, see FDA_APPROVED_DESPITE_FOREIGN_FLAG).
   2. Foreign approval (positive signal, not an exclusion): pairs approved as combinations
      outside the US (EMA, PMDA, CDSCO and others, including regimen synonyms such as
-     CAPIRI/XELIRI) get FOREIGN_APPROVAL_BONUS on the final score.
-  3. Serious indication (hard filter): the condition must be listed as serious below.
+     CAPIRI/XELIRI) get FOREIGN_APPROVAL_BONUS on the final score and are placed in
+     nomination group B (foreign-proven). Survivors without foreign approval are group A (novel).
 
-Input : private/approved_cloud_top50_six_factor_scored.csv
-Output: private/approved_cloud_top50_six_factor_ranked.csv
+Input : private/cloud_full_six_factor_scored.csv   (default, full 27,498-triplet table)
+        private/approved_cloud_top50_six_factor_scored.csv   (--top50)
+Output: private/cloud_full_six_factor_ranked.csv
+        private/approved_cloud_top50_six_factor_ranked.csv   (--top50)
 """
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 from typing import Dict, Tuple
 
@@ -25,105 +30,62 @@ import pandas as pd
 from score_cloud_six_factors import FOREIGN_APPROVED_STATUSES, VERIFIED_MAJOR_MARKET_COMBOS, pair_key
 
 ROOT = Path(__file__).resolve().parents[1]
-SCORED_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_scored.csv"
-PREVIOUS_RANKED_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_ranked_v1_before_foreign_rule.csv"
-RANKED_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_ranked.csv"
+FULL_SCORED_CSV = ROOT / "private" / "cloud_full_six_factor_scored.csv"
+FULL_RANKED_CSV = ROOT / "private" / "cloud_full_six_factor_ranked.csv"
+TOP50_SCORED_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_scored.csv"
+TOP50_RANKED_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_ranked.csv"
 
 US_APPROVED_STATUSES = frozenset({"us_combo", "us_and_foreign_combo"})
+FOREIGN_ONLY_MARKET_STATUS = "approved outside the US only"
 FOREIGN_APPROVAL_BONUS = 1.10
 
-# Reviewer judgment, not an official list. Serious = life-threatening, organ-threatening or
-# substantially disabling. Umbrella MeSH buckets that do not name a disease are not serious.
-SERIOUS_CONDITIONS: Dict[str, Tuple[bool, str]] = {
-    "adenocarcinoma": (bool(1), "cancer"),
-    "astrocytoma": (bool(1), "cancer"),
-    "autoimmune diseases": (bool(1), "major autoimmune disease"),
-    "blood coagulation disorders": (bool(1), "bleeding or clotting disorder"),
-    "brain diseases": (bool(1), "organ-threatening neurological disease"),
-    "connective tissue diseases": (bool(1), "major autoimmune disease"),
-    "cross infection": (bool(1), "hospital-acquired infection"),
-    "demyelinating diseases": (bool(1), "disabling neurological disease"),
-    "diseases, liver": (bool(1), "organ-threatening disease"),
-    "esophageal squamous cell carcinoma": (bool(1), "cancer"),
-    "fallopian tube neoplasms": (bool(1), "cancer"),
-    "gestational trophoblastic neoplasms": (bool(1), "cancer"),
-    "glioblastoma": (bool(1), "cancer"),
-    "hepatitis, toxic": (bool(1), "organ-threatening liver injury"),
-    "ischemia": (bool(1), "organ-threatening perfusion loss"),
-    "kidney diseases": (bool(1), "organ-threatening disease"),
-    "leukemia, myeloid, accelerated phase": (bool(1), "cancer"),
-    "leukemia, lymphocytic, chronic, b-cell": (bool(1), "cancer"),
-    "lung neoplasms": (bool(1), "cancer"),
-    "malignant neoplasms": (bool(1), "cancer"),
-    "melanoma": (bool(1), "cancer"),
-    "nephritis": (bool(1), "organ-threatening kidney inflammation"),
-    "neuroectodermal tumors": (bool(1), "cancer"),
-    "prostatic neoplasms": (bool(1), "cancer"),
-    "respiratory insufficiency": (bool(1), "life-threatening"),
-    "respiratory tract infections": (bool(1), "serious infection"),
-    "sarcoma, ewings": (bool(1), "cancer"),
-    "severe acute respiratory syndrome": (bool(1), "life-threatening infection"),
-    "skin diseases, infectious": (bool(1), "invasive bacterial infection (borderline)"),
-    "squamous cell neoplasms": (bool(1), "cancer"),
-    "chronic lymphocytic leukemia": (bool(1), "cancer"),
-    "anemia": (bool(0), "type unspecified"),
-    "bone diseases": (bool(0), "umbrella bucket, no named disease"),
-    "cataract": (bool(0), "routinely curable by surgery; pair targets perioperative care"),
-    "chemically-induced disorders": (bool(0), "umbrella bucket, no named disease"),
-    "facial nerve diseases": (bool(0), "not serious"),
-    "infertility": (bool(0), "not life- or organ-threatening"),
-    "lacrimal apparatus diseases": (bool(0), "not serious"),
-    "metabolic diseases": (bool(0), "umbrella bucket, no named disease"),
-    "metabolic syndrome x": (bool(0), "risk cluster, not an acute serious disease"),
-    "radius fractures": (bool(0), "not serious"),
-    "retinal diseases": (bool(0), "umbrella bucket; no named retinal disease"),
-    "rhinitis": (bool(0), "not serious"),
-    "syndrome": (bool(0), "unspecified catch-all"),
-    "urinary bladder diseases": (bool(0), "umbrella bucket, no named disease"),
-    "vascular diseases": (bool(0), "umbrella bucket, no named disease"),
+# Rows flagged foreign_combination_product_not_fda in the Draco table that are in fact FDA-approved
+# combination products (checked against the FDA Orange Book / BLA records).
+FDA_APPROVED_DESPITE_FOREIGN_FLAG: Dict[Tuple[str, str], str] = {
+    ("nivolumab", "relatlimab"): "FDA-approved as Opdualag (BLA 761234, 2022-03-18)",
+    ("fluticasone", "salmeterol"): "FDA-approved as Advair (Orange Book)",
 }
 
-
-def serious_indication(condition: str) -> Tuple[bool, str]:
-    key = condition.strip().lower()
-    if key not in SERIOUS_CONDITIONS:
-        raise KeyError(f"condition not classified for the serious-indication filter: {condition!r}")
-    return SERIOUS_CONDITIONS[key]
+GROUP_NOVEL = "A_novel"
+GROUP_FOREIGN_PROVEN = "B_foreign_proven"
 
 
-def foreign_approval_note(drug_a: str, drug_b: str, status: str) -> str:
-    if status not in FOREIGN_APPROVED_STATUSES:
-        return ""
-    return VERIFIED_MAJOR_MARKET_COMBOS[pair_key(drug_a, drug_b)][1]
+def foreign_approval_note(row: pd.Series) -> str:
+    key = pair_key(row["drug_a"], row["drug_b"])
+    if row["major_market_combo_history"] in FOREIGN_APPROVED_STATUSES:
+        return VERIFIED_MAJOR_MARKET_COMBOS[key][1]
+    if row["market_status"] == FOREIGN_ONLY_MARKET_STATUS:
+        return str(row["market_note"])
+    return ""
 
 
-def drop_reason(us_approved: bool, serious: bool) -> str:
-    reasons = []
-    if us_approved:
-        reasons.append("US combination approved (filter 1)")
-    if not serious:
-        reasons.append("not a serious indication (filter 3)")
-    return "; ".join(reasons)
+def fda_override_note(drug_a: str, drug_b: str) -> str:
+    return FDA_APPROVED_DESPITE_FOREIGN_FLAG.get(pair_key(drug_a, drug_b), "")
 
 
-def main() -> None:
-    frame = pd.read_csv(SCORED_CSV)
-    previous = pd.read_csv(PREVIOUS_RANKED_CSV).set_index(["pair", "condition_id"])["final_rank"]
-
+def apply_filters(frame: pd.DataFrame) -> pd.DataFrame:
+    frame = frame.copy()
+    override = [fda_override_note(a, b) for a, b in zip(frame["drug_a"], frame["drug_b"])]
     status = frame["major_market_combo_history"]
-    frame["us_combo_approved"] = status.isin(US_APPROVED_STATUSES)
-    frame["foreign_market_approved"] = status.isin(FOREIGN_APPROVED_STATUSES)
+
+    frame["us_combo_approved"] = status.isin(US_APPROVED_STATUSES) | pd.Series([bool(o) for o in override], index=frame.index)
+    frame["foreign_market_approved"] = (
+        status.isin(FOREIGN_APPROVED_STATUSES) | (frame["market_status"] == FOREIGN_ONLY_MARKET_STATUS)
+    ) & ~frame["us_combo_approved"]
     frame["foreign_market_approval_note"] = [
-        foreign_approval_note(a, b, s) for a, b, s in zip(frame["drug_a"], frame["drug_b"], status)
+        foreign_approval_note(r) if f else "" for (_, r), f in zip(frame.iterrows(), frame["foreign_market_approved"])
     ]
-    classified = [serious_indication(c) for c in frame["condition"]]
-    frame["serious_indication"] = [c[0] for c in classified]
-    frame["serious_indication_reason"] = [c[1] for c in classified]
-    frame["survives_filters"] = ~frame["us_combo_approved"] & frame["serious_indication"]
-    frame["dropped_by"] = [drop_reason(u, s) for u, s in zip(frame["us_combo_approved"], frame["serious_indication"])]
+    frame["us_filter_note"] = [
+        o if o else ("US combination approved" if u else "") for o, u in zip(override, frame["us_combo_approved"])
+    ]
+    frame["survives_filters"] = ~frame["us_combo_approved"]
+    frame["dropped_by"] = frame["us_filter_note"].map(lambda n: f"US combination approved (filter 1): {n}" if n else "")
+    frame["nomination_group"] = [
+        (GROUP_FOREIGN_PROVEN if f else GROUP_NOVEL) if s else ""
+        for f, s in zip(frame["foreign_market_approved"], frame["survives_filters"])
+    ]
     frame["foreign_approval_bonus"] = frame["foreign_market_approved"].map({bool(1): FOREIGN_APPROVAL_BONUS, bool(0): 1.0})
     frame["revised_final_score"] = (frame["final_score"] * frame["foreign_approval_bonus"]).round(4)
-    frame["previous_final_rank_v1"] = [int(previous[(p, c)]) for p, c in zip(frame["pair"], frame["condition_id"])]
 
     frame = frame.sort_values(
         ["survives_filters", "revised_final_score", "six_factor_composite"],
@@ -131,13 +93,26 @@ def main() -> None:
         kind="stable",
     ).reset_index(drop=bool(1))
     frame["final_rank"] = frame.index + 1
-    frame.to_csv(RANKED_CSV, index=bool(0))
+    return frame
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--top50", action=argparse.BooleanOptionalAction, help="filter the six-factor scored top 50 instead of the full table")
+    return parser.parse_args()
+
+
+def main() -> None:
+    scored_csv, ranked_csv = (TOP50_SCORED_CSV, TOP50_RANKED_CSV) if parse_args().top50 else (FULL_SCORED_CSV, FULL_RANKED_CSV)
+    frame = apply_filters(pd.read_csv(scored_csv))
+    frame.to_csv(ranked_csv, index=bool(0))
 
     survivors = frame[frame["survives_filters"]]
-    print(f"Survive: {len(survivors)} of {len(frame)}; dropped: {len(frame) - len(survivors)}")
+    print(f"Input rows: {len(frame)}; survivors: {len(survivors)}; dropped: {len(frame) - len(survivors)}")
     print(frame["dropped_by"].replace("", "survives").value_counts().to_string())
-    cols = ["final_rank", "pair", "condition", "six_factor_composite", "revised_final_score", "foreign_market_approved"]
-    print(survivors[cols].head(10).to_string(index=bool(0)))
+    print(survivors["nomination_group"].value_counts().to_string())
+    cols = ["final_rank", "pair", "condition", "nomination_group", "six_factor_composite", "revised_final_score"]
+    print(survivors[cols].head(20).to_string(index=bool(0)))
 
 
 if __name__ == "__main__":

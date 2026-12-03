@@ -15,6 +15,7 @@ All inputs come from real workspace files and real cached/live openFDA API queri
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import math
 import sys
@@ -37,6 +38,8 @@ import us_fda_strike_ranking as fda_strike  # noqa: E402
 
 IN_TOP50 = ROOT / "private" / "approved_cloud_top50.csv"
 OUT_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_scored.csv"
+IN_FULL = ROOT / "private" / "approved_cloud_ranked_by_distance.csv"
+OUT_FULL_CSV = ROOT / "private" / "cloud_full_six_factor_scored.csv"
 REPURPOSE_MONO = ROOT / "private" / "repurposedrugs_mono.csv"
 REPURPOSE_COMBI = ROOT / "private" / "repurposedrugs_combi.csv"
 MADRIGAL_FULL = ROOT / "private" / "madrigal_pair_scores_full.csv"
@@ -436,8 +439,8 @@ def score_stratification(
     return total, f"{cb_status} ({cb_basis}); {spec_note}"
 
 
-def main() -> None:
-    top50 = pd.read_csv(IN_TOP50)
+def score_candidates(top50: pd.DataFrame) -> pd.DataFrame:
+    """Six-factor score and rank any cloud-ranked candidate frame (same columns as the cloud top 50)."""
     fda_idx = fda_strike.FDALabelIndex()
     okg = OptimusKGIndex(OPTIMUSKG_DIR)
     rd_mono = load_repurposedrugs_mono(REPURPOSE_MONO)
@@ -530,8 +533,24 @@ def main() -> None:
         kind="stable",
     ).reset_index(drop=bool(1))
     out_df.insert(0, "final_rank", out_df.index + 1)
-    out_df.to_csv(OUT_CSV, index=bool(0))
-    print(f"Wrote {len(out_df)} rows to {OUT_CSV}")
+    return out_df
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--full",
+        action=argparse.BooleanOptionalAction,
+        help="score the full cloud-ranked unapproved table instead of the top 50",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    in_csv, out_csv = (IN_FULL, OUT_FULL_CSV) if parse_args().full else (IN_TOP50, OUT_CSV)
+    out_df = score_candidates(pd.read_csv(in_csv))
+    out_df.to_csv(out_csv, index=bool(0))
+    print(f"Wrote {len(out_df)} rows to {out_csv}")
     cols = [
         "final_rank",
         "cloud_rank",
