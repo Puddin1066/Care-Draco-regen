@@ -31,6 +31,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import composite_rank
 import improved_top50 as top50
 
 YES = "true"  # pragma: allowlist secret
@@ -118,16 +119,57 @@ def judge(ranked: pd.DataFrame) -> pd.DataFrame:
     return judged
 
 
+EVIDENCE_TIER = "evidence_tier"
+DESCENDING = bool(0)
+EVIDENCE_ORDER = {"both": 2, "one": 1, "none": 0}
+PREVIOUS_RANK = "v2_rank"
+
+
+def add_evidence_tier(frame: pd.DataFrame) -> pd.DataFrame:
+    frame[EVIDENCE_TIER] = [
+        2 if combo == "yes" else EVIDENCE_ORDER[drugs]
+        for combo, drugs in zip(frame[COMBO_EVIDENCE], frame[DRUG_EVIDENCE])
+    ]
+    return frame
+
+
+def evidence_ranking(master: pd.DataFrame, top: int, v2: pd.DataFrame) -> pd.DataFrame:
+    """Gate every fully scored triplet, drop Reject/Unverified rows, then rank by evidence tier.
+
+    Order: evidence for both drugs or a combination trial, then one drug, then none;
+    ties by composite. The composite is recomputed over the gated pool with the same
+    weights, and diabetes stays capped at DIABETES_SLOTS.
+    """
+    judged = judge(composite_rank.score(master))
+    kept = judged[~judged[VERDICT].isin(["Reject", "Unverified"])].copy()
+    kept = add_evidence_tier(kept)
+    diabetes = kept[top50.is_diabetes(kept)].sort_values([EVIDENCE_TIER, "composite"], ascending=DESCENDING)
+    pool = pd.concat([kept[~top50.is_diabetes(kept)], diabetes.drop_duplicates(top50.KEY).head(top50.DIABETES_SLOTS)])
+    pool = pool.drop(columns=["txgnn_pair_score", "pct_draco", "pct_txgnn", "pct_madrigal", "composite", "pair"])
+    rescored = judge(composite_rank.score(pool))
+    rescored = add_evidence_tier(rescored)
+    ranked = rescored.sort_values([EVIDENCE_TIER, "composite"], ascending=DESCENDING).reset_index(drop=bool(1))
+    ranked.insert(0, "rank", ranked.index + 1)
+    previous = v2.set_index(top50.KEY)["rank"].rename(PREVIOUS_RANK)
+    ranked = ranked.join(previous, on=top50.KEY)
+    return ranked.head(top)
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser()
     parser.add_argument("--master", type=Path, default=root / "private/novel_candidates_master.csv")
     parser.add_argument("--output", type=Path, default=root / "private/top50_judgment.csv")
+    parser.add_argument("--ranking-output", type=Path, default=root / "private/composite_top50_evidence_ranked.csv")
     parser.add_argument("--top", type=int, default=50)
     args = parser.parse_args()
 
     master = top50.load_master(args.master)
-    judged = judge(top50.build_top50(master, args.top))
+    v2 = top50.build_top50(master, args.top)
+    judged = judge(v2)
+    ranked = evidence_ranking(master, args.top, v2)
+    ranked[["rank", "pair", "condition", "composite", EVIDENCE_TIER, DRUG_EVIDENCE, COMBO_EVIDENCE, NEW_INDICATION,
+            NOT_MARKETED, VERDICT, FAMILY_COL, FIT, PREVIOUS_RANK]].to_csv(args.ranking_output, index=bool(0))
     columns = [
         "rank", "pair", "condition", "composite", VERDICT, REASON, NEW_INDICATION, NOT_MARKETED,
         DRUG_EVIDENCE, COMBO_EVIDENCE, FAMILY_COL, FIRST_IN_FAMILY, FIT, "nominated",
