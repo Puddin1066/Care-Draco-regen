@@ -130,22 +130,11 @@ def main() -> None:
     args = parser.parse_args()
 
     fda_products = [item for item in fda.load_orange_book(args.orange_book) if item["authority"] == "FDA"]
-    with args.master_csv.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        fieldnames = list(reader.fieldnames or [])
-        rows = list(reader)
-    for column, _label, _kind in COLUMN_SPECS:
-        if column not in fieldnames:
-            fieldnames.append(column)
+    fieldnames, rows = fda.load_master(args.master_csv, COLUMN_SPECS)
 
     flagged, fda_blocked = flag_rows(rows, fda_products, ema_products(args.ema_csv), curated_products())
 
-    with args.master_csv.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    if args.master_html.exists():
-        fda.update_html_columns(args.master_html, rows, COLUMN_SPECS)
+    fda.save_master(args.master_csv, args.master_html, fieldnames, rows, COLUMN_SPECS)
     print(f"rows={len(rows)} flagged={flagged} suppressed_because_fda_approved={fda_blocked}")
 
 
