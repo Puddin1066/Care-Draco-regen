@@ -325,7 +325,14 @@ def flag_for(drug_a: str, drug_b: str, hits: List[dict]) -> Tuple[str, str]:
     return "no", ""
 
 
-def update_html(html_path: Path, rows: List[dict]) -> None:
+COLUMN_SPECS = [
+    (FLAG, "Approved combination product", "cat"),
+    (NAME, "Combination product name", "text"),
+]
+
+
+def update_html_columns(html_path: Path, rows: List[dict], specs: List[Tuple[str, str, str]]) -> None:
+    """Add (key, label, kind) columns to the master HTML payload from the matching master rows."""
     html = html_path.read_text(encoding="utf-8")
     match = re.search(
         r'(<script id="payload" type="application/json">)(.*?)(</script>)',
@@ -337,22 +344,9 @@ def update_html(html_path: Path, rows: List[dict]) -> None:
     payload = json.loads(match.group(2))
     columns = payload["columns"]
     existing = {column["key"] for column in columns}
-    if FLAG not in existing:
-        columns.append(
-            {
-                "key": FLAG,
-                "label": "Approved combination product",
-                "kind": "cat",
-            }
-        )
-    if NAME not in existing:
-        columns.append(
-            {
-                "key": NAME,
-                "label": "Combination product name",
-                "kind": "text",
-            }
-        )
+    for key, label, kind in specs:
+        if key not in existing:
+            columns.append({"key": key, "label": label, "kind": kind})
     by_key: Dict[Tuple[str, str, str], dict] = {}
     for row in rows:
         by_key[(row["condition_id"], row["drug_a_id"], row["drug_b_id"])] = row
@@ -360,10 +354,14 @@ def update_html(html_path: Path, rows: List[dict]) -> None:
         raise RuntimeError("HTML row count does not match the master CSV")
     for payload_row in payload["rows"]:
         source = by_key[(payload_row["condition_id"], payload_row["drug_a_id"], payload_row["drug_b_id"])]
-        payload_row[FLAG] = source[FLAG]
-        payload_row[NAME] = source[NAME]
+        for key, _label, _kind in specs:
+            payload_row[key] = source[key]
     new_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))  # pragma: allowlist secret
     html_path.write_text(html[: match.start(2)] + new_json + html[match.end(2) :], encoding="utf-8")
+
+
+def update_html(html_path: Path, rows: List[dict]) -> None:
+    update_html_columns(html_path, rows, COLUMN_SPECS)
 
 
 def main() -> None:
