@@ -88,6 +88,66 @@ TARGET_TERMS: Dict[str, List[str]] = {
     "urticaria": ["urticaria"],
 }
 
+# Extended condition -> indication terms for broader MeSH sets (e.g. cloud top-50)
+EXTRA_TARGET_TERMS: Dict[str, List[str]] = {
+    "adenocarcinoma": ["adenocarcinoma"],
+    "anemia": ["anemia"],
+    "astrocytoma": ["astrocytoma", "glioma"],
+    "autoimmune diseases": ["autoimmune", "rheumatoid arthritis", "lupus", "multiple sclerosis", "crohn", "psoriasis"],
+    "blood coagulation disorders": ["coagulation", "thrombo", "hemophilia", "bleeding", "anticoagul"],
+    "bone diseases": ["osteoporosis", "paget", "bone", "osteomalacia", "rickets"],
+    "brain diseases": ["encephalopathy", "epilepsy", "seizure", "parkinson", "alzheimer", "brain", "migraine"],
+    "cataract": ["cataract"],
+    "chemically-induced disorders": [],
+    "chronic lymphocytic leukemia": ["chronic lymphocytic leukemia", "cll"],
+    "connective tissue diseases": ["connective tissue", "lupus", "scleroderma", "rheumatoid"],
+    "cross infection": ["nosocomial", "hospital-acquired", "cross infection", "bacterial infection"],
+    "demyelinating diseases": ["demyelinating", "multiple sclerosis"],
+    "diseases, liver": ["liver", "hepatic", "cirrhosis", "hepatitis"],
+    "esophageal squamous cell carcinoma": ["esophageal", "squamous cell carcinoma"],
+    "facial nerve diseases": ["facial nerve", "bell's palsy", "trigeminal"],
+    "fallopian tube neoplasms": ["fallopian tube"],
+    "gestational trophoblastic neoplasms": ["trophoblastic", "choriocarcinoma", "hydatidiform"],
+    "glioblastoma": ["glioblastoma"],
+    "hepatitis, toxic": ["toxic hepatitis", "hepatitis"],
+    "infertility": ["infertility", "ovulation", "fertility"],
+    "ischemia": ["ischemi", "angina", "myocardial infarction", "stroke"],
+    "kidney diseases": ["kidney", "renal", "nephro"],
+    "lacrimal apparatus diseases": ["lacrimal", "dry eye", "keratoconjunctivitis sicca"],
+    "leukemia, myeloid, accelerated phase": ["myeloid leukemia", "chronic myeloid leukemia", "acute myeloid leukemia"],
+    "lung neoplasms": ["lung cancer", "non-small cell lung", "small cell lung", "lung carcinoma", "nsclc", "sclc"],
+    "malignant neoplasms": ["carcinoma", "cancer", "neoplasm", "tumor", "malignanc", "sarcoma", "leukemia", "lymphoma", "melanoma"],
+    "melanoma": ["melanoma"],
+    "metabolic diseases": ["metabolic", "diabetes", "dyslipidemia", "hypercholesterolemia", "gout", "hyperuricemia"],
+    "metabolic syndrome x": ["metabolic syndrome", "insulin resistance"],
+    "nephritis": ["nephritis", "glomerulonephritis"],
+    "neuroectodermal tumors": ["neuroectodermal", "neuroendocrine", "carcinoid", "medulloblastoma", "pnet"],
+    "prostatic neoplasms": ["prostate", "prostatic"],
+    "radius fractures": ["fracture", "radius fracture", "osteoporotic fracture"],
+    "respiratory insufficiency": ["respiratory insufficiency", "respiratory failure", "hypoxemia", "copd", "asthma"],
+    "respiratory tract infections": ["respiratory tract infection", "pneumonia", "bronchitis", "sinusitis", "pharyngitis", "mycobacterium avium"],
+    "rhinitis": ["rhinitis", "allergic rhinitis"],
+    "sarcoma, ewings": ["ewing", "sarcoma"],
+    "severe acute respiratory syndrome": ["severe acute respiratory", "sars", "coronavirus", "covid-19"],
+    "skin diseases, infectious": ["skin infection", "skin structure", "cellulitis", "impetigo", "tinea", "candidiasis"],
+    "squamous cell neoplasms": ["squamous cell"],
+    "syndrome": [],
+    "urinary bladder diseases": ["bladder", "cystitis", "overactive bladder", "urothelial"],
+    "vascular diseases": ["vascular", "hypertension", "atherosclerosis", "peripheral arterial", "thrombosis"],
+}
+
+_GENERIC_STOPWORDS = {"disease", "diseases", "syndrome", "disorder", "disorders", "chemically", "induced", "toxic"}
+
+
+def terms_for_condition(condition: str) -> List[str]:
+    key = (condition or "").strip().lower()
+    if key in TARGET_TERMS:
+        return TARGET_TERMS[key]
+    if key in EXTRA_TARGET_TERMS:
+        return EXTRA_TARGET_TERMS[key]
+    tokens = [t for t in re.split(r"[^a-z0-9]+", key) if len(t) > 3 and t not in _GENERIC_STOPWORDS]
+    return tokens
+
 
 def query_openfda(field: str, term: str) -> List[dict]:
     """One openFDA label query with retries; an HTTP 404 means no label matched."""
@@ -159,13 +219,89 @@ def drug_status(name: str, condition: str, cache: Dict[str, List[dict]]) -> str:
     labels = [r["text"] for r in records]
     if not labels:
         return NO_US_LABEL
-    terms = TARGET_TERMS[condition.lower()]
+    terms = terms_for_condition(condition)
+    if not terms:
+        return NOT_APPROVED
     matched = [s for text in labels for s in sentences(text) if names_target_as_indication(s, terms)]
     if not matched:
         return NOT_APPROVED
     if all("edema" in s for s in matched):
         return APPROVED if COUNT_EDEMA_ONLY else EDEMA_ONLY
     return APPROVED
+
+
+class FDALabelIndex:
+    """Unified wrapper over openFDA single-ingredient label cache and FDA Orange Book."""
+
+    def __init__(
+        self,
+        cache: Optional[Dict[str, List[dict]]] = None,
+        ob_dir: Optional[Path] = None,
+    ) -> None:
+        self.cache = cache if cache is not None else load_cache()
+        self._ob_index = None
+        ob_path = Path(ob_dir) if ob_dir is not None else (ROOT / "private" / "orange_book")
+        if (ob_path / "products.txt").exists():
+            import sys
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+            from gates_enrichment import OrangeBookIndex
+            self._ob_index = OrangeBookIndex(ob_path)
+
+    def check_drug(self, drug_name: str, condition: str = "") -> Dict[str, object]:
+        """Resolve openFDA label indication status and Orange Book metadata for one drug."""
+        label_status = drug_status(drug_name, condition, self.cache) if condition else (
+            NOT_APPROVED if labels_for(drug_name, self.cache) else NO_US_LABEL
+        )
+        ob_info = (
+            self._ob_index.assess_drug(drug_name)
+            if self._ob_index is not None
+            else {
+                "in_ob": False,
+                "generic": "unknown",
+                "patent_free": "unknown",
+                "standard_form": "unknown",
+                "detail": "orange_book_missing",
+            }
+        )
+        return {
+            "drug": drug_name,
+            "condition": condition,
+            "us_label_status": label_status,
+            "us_approved_for_target": label_status == APPROVED,
+            "has_us_label": label_status != NO_US_LABEL,
+            "in_ob": ob_info["in_ob"],
+            "generic": ob_info["generic"],
+            "patent_free": ob_info["patent_free"],
+            "standard_form": ob_info["standard_form"],
+            "clear_anda_dfs": ob_info.get("clear_anda_dfs", []),
+            "ob_detail": ob_info.get("detail", f"andas={ob_info.get('active_andas', 0)}, ndas={ob_info.get('active_ndas', 0)}"),
+        }
+
+    def check_pair(self, drug_a: str, drug_b: str, condition: str = "") -> Dict[str, object]:
+        """Check both drugs in a pair against openFDA labels and Orange Book."""
+        a = self.check_drug(drug_a, condition)
+        b = self.check_drug(drug_b, condition)
+        active_fdc = (
+            self._ob_index.find_active_fdc(drug_a, drug_b)
+            if self._ob_index is not None
+            else None
+        )
+        return {
+            "drug_a": a,
+            "drug_b": b,
+            "active_fdc_in_ob": active_fdc,
+            "n_us_approved_for_target": int(bool(a["us_approved_for_target"])) + int(bool(b["us_approved_for_target"])),
+        }
+
+
+def check_drug(
+    drug_name: str,
+    condition: str = "",
+    cache: Optional[Dict[str, List[dict]]] = None,
+) -> Dict[str, object]:
+    """Module-level convenience wrapper around FDALabelIndex.check_drug."""
+    return FDALabelIndex(cache=cache).check_drug(drug_name, condition)
 
 
 def judge(pair: str, condition: str, cache: Dict[str, List[dict]]) -> Dict[str, str]:
