@@ -360,6 +360,34 @@ def update_html_columns(html_path: Path, rows: List[dict], specs: List[Tuple[str
     html_path.write_text(html[: match.start(2)] + new_json + html[match.end(2) :], encoding="utf-8")
 
 
+def load_master(csv_path: Path, specs: List[Tuple[str, str, str]]) -> Tuple[List[str], List[dict]]:
+    """Read the master CSV and make sure every spec column exists in the header."""
+    with csv_path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        fieldnames = list(reader.fieldnames or [])
+        rows = list(reader)
+    for column, _label, _kind in specs:
+        if column not in fieldnames:
+            fieldnames.append(column)
+    return fieldnames, rows
+
+
+def save_master(
+    csv_path: Path,
+    html_path: Path,
+    fieldnames: List[str],
+    rows: List[dict],
+    specs: List[Tuple[str, str, str]],
+) -> None:
+    """Write the master CSV and mirror the spec columns into the master HTML payload."""
+    with csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    if html_path.exists():
+        update_html_columns(html_path, rows, specs)
+
+
 def update_html(html_path: Path, rows: List[dict]) -> None:
     update_html_columns(html_path, rows, COLUMN_SPECS)
 
