@@ -1,0 +1,165 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Builder (Composer 2.5) / Challenger (Grok 4.7)</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 1em auto; line-height: 1.5; color: #1b1b1b; }
+  .e { border-left: 4px solid #999; padding: 6px 12px; margin: 12px 0; }
+  .agent_a { border-color: #2a7; } .agent_b { border-color: #c52; } .human { border-color: #36c; background: #f3f6ff; }
+  .who { font-size: 0.9em; color: #444; margin-bottom: 4px; }
+  .who b { color: #111; } .ts { color: #888; margin-left: 6px; }
+  .e p { margin: 6px 0; } .e ul { margin: 6px 0; padding-left: 22px; } .e h4 { margin: 10px 0 4px; }
+  details.tech { margin: 6px 0; border: 1px solid #ddd; border-radius: 4px; background: #fafafa; }
+  details.tech > summary { cursor: pointer; padding: 2px 8px; color: #666; font-size: 0.85em; }
+  details.tech pre { margin: 0; padding: 6px 8px; overflow-x: auto; font-size: 0.8em; white-space: pre-wrap; }
+  .chip { cursor: pointer; color: #667; background: #eef; border-radius: 3px; padding: 0 4px; font-size: 0.85em; white-space: nowrap; }
+  .chip.open { white-space: normal; font-family: ui-monospace, monospace; background: #f3f3f3; color: #333; }
+</style>
+<h3>Builder (Composer 2.5) / Challenger (Grok 4.7)</h3>
+<div id="log"></div>
+<textarea id="text" rows="3" style="width:100%" placeholder="Jump in: the agents read this before their next turn"></textarea>
+<button id="send">Send</button> <span id="msg"></span>
+<script>
+// BEGIN render
+const ROLE = {agent_a: "builder", agent_b: "challenger", human: "human"};
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// A line is "technical" (code, JSON, stack trace, log output, diff, table) rather than prose.
+const TECH_LINE = [
+  /^\s*[{}\[\]],?\s*$/, /^\s*[{\[]\s*["{\[]/, /^\s*"[\w .-]+"\s*:/,
+  /^Traceback \(most recent call last\)/, /^\s+File ".*", line \d+/, /^\s*\w+(Error|Exception)\b.*:/,
+  /^(diff --git|index [0-9a-f]+\.\.|@@ |\+\+\+ |--- )/, /^\s*[+-][^\s+-]/,
+  /^\s*\$ /, /^\s*(python3?|pytest|git|curl|tmux|pip3?|cd|ls)\s+[-\w./]/,
+  /^\s*(exit( code)?[ =:]|appended #|\d+ (passed|failed))/i,
+  /^\s*\|.*\|\s*$/,
+];
+const isTech = line => TECH_LINE.some(r => r.test(line));
+const PATH_RE = /(?:https?:\/\/\S+|(?:[\w.-]+\/)*[\w.-]+\.(?:py|csv|json|jsonl|md|mdc|txt|html|R|RDS|sh|ya?ml|diff|patch)\b(?::\d+(?:[-–]\d+)?)?)/g;
+
+const chip = (label, text) => `<span class="chip" data-full="${esc(text)}" data-label="${esc(label)}">${esc(label)}</span>`;
+function inline(text) {
+  const chips = [];
+  const hold = html => `\u0000${chips.push(html) - 1}\u0000`;
+  const marked = text.split(/(`[^`\n]+`)/).map(part => {
+    if (/^`[^`\n]+`$/.test(part)) {
+      const code = part.slice(1, -1);
+      PATH_RE.lastIndex = 0;
+      return /^NCT\d{8}$|^D\d{6}$/.test(code) ? code : hold(chip(PATH_RE.test(code) ? "file" : (code.length <= 28 && !/[{}]/.test(code) ? code : "ref"), code));
+    }
+    return part.replace(PATH_RE, m => hold(chip(/^https?:/.test(m) ? "link" : "file", m)));
+  }).join("");
+  return esc(marked).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\u0000(\d+)\u0000/g, (_, i) => chips[+i]);
+}
+
+const tech = (kind, lines) =>
+  `<details class="tech"><summary>${esc(kind)} (${lines.length} line${lines.length === 1 ? "" : "s"})</summary><pre>${esc(lines.join("\n"))}</pre></details>`;
+function kindOf(lines) {
+  const t = lines.join("\n");
+  if (/^(diff --git|@@ |\+\+\+ |--- )/m.test(t)) return "Diff";
+  if (/Traceback|^\s+File ".*", line/m.test(t)) return "Stack trace";
+  if (/^\s*[{\[]|^\s*"[\w .-]+"\s*:/m.test(t)) return "JSON";
+  if (/^\s*\|.*\|\s*$/m.test(t)) return "Table";
+  return "Code / log output";
+}
+
+function renderBody(body) {
+  const html = [];
+  let para = [], list = [], techLines = [], inFence = 0, fence = [];
+  const flushPara = () => { if (para.length) html.push(`<p>${inline(para.join(" "))}</p>`); para = []; };
+  const flushList = () => { if (list.length) html.push(`<ul>${list.map(i => `<li>${inline(i)}</li>`).join("")}</ul>`); list = []; };
+  const flushTech = () => { if (techLines.length) html.push(tech(kindOf(techLines), techLines)); techLines = []; };
+  const flushAll = () => { flushPara(); flushList(); flushTech(); };
+  for (const line of String(body).split("\n")) {
+    if (/^\s*```/.test(line)) {
+      if (inFence) { html.push(tech(kindOf(fence), fence)); fence = []; inFence = 0; }
+      else { flushAll(); inFence = 1; }
+      continue;
+    }
+    if (inFence) { fence.push(line); continue; }
+    if (!line.trim()) { flushAll(); continue; }
+    if (isTech(line) && !/^\s*[-*]\s/.test(line)) { flushPara(); flushList(); techLines.push(line); continue; }
+    flushTech();
+    const h = line.match(/^#{1,6}\s+(.*)/), b = line.match(/^\s*[-*]\s+(.*)/);
+    if (h) { flushAll(); html.push(`<h4>${inline(h[1])}</h4>`); }
+    else if (b) { flushPara(); list.push(b[1]); }
+    else { flushList(); para.push(line.trim()); }
+  }
+  if (inFence) html.push(tech(kindOf(fence), fence));
+  flushAll();
+  return html.join("");
+}
+
+// Scaffolding filter: agent task templates, checklists, placeholders and wiring language are not part of the discussion.
+const SEED_KEEP = /^\*\*(Output target|Surfacing 12|Goal of the pipeline|Selection step|Every round must|Next turns)/;
+const SCAFFOLD_HEAD = /objective confirmation|round protocol|turn guidance|standing objective|required fields|rules verified|decision template/i;
+const SCAFFOLD_LINE = [/^\s*(File|Fields|Linkage|Module|Asserts):/, /^\s*- \[[ x]\]/, /^Agent [AB]:\s/];
+const SCAFFOLD_SENTENCE = [
+  /<[a-z][a-z0-9 _\/.-]*>/i,
+  /\be\.g\.,?\s+`?[\w.\/-]+\.(py|csv|json|jsonl|md|mdc)\b/,
+  /python3 -m collab\./, /\bcollab\.(log|protocol|terminal|live_view)\b/, /collab\/(OBJECTIVE|DISCUSSION_LOG|work\/round)/,
+  /objective confirmation/i, /\bcare-discussion\b/, /\bread `?collab\//i,
+];
+const isScaffoldSentence = t => SCAFFOLD_SENTENCE.some(r => r.test(t));
+const stripExamples = t => t.replace(/\s*\(e\.g\.[^)]*\)/g, m => isScaffoldSentence(m) ? "" : m);
+
+function filterBody(body, author) {
+  const hidden = [], kept = [];
+  const lines = String(body).split("\n");
+  if (/^# Standing objective/.test(lines[0])) {
+    kept.push("#### Standing objective set", "");
+    for (const para of lines.slice(1).join("\n").split(/\n\s*\n/))
+      (SEED_KEEP.test(para.trim()) ? kept : hidden).push(para.trim());
+    return {text: kept.join("\n\n"), hidden: hidden.filter(Boolean)};
+  }
+  let inFence = 0, skipLevel = 0, firstProse = 1;
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) { inFence = !inFence; (skipLevel ? hidden : kept).push(line); continue; }
+    const h = !inFence && line.match(/^(#{1,6})\s+(.*)/);
+    if (h && skipLevel && h[1].length <= skipLevel) skipLevel = 0;
+    if (h && !skipLevel && SCAFFOLD_HEAD.test(h[2])) skipLevel = h[1].length;
+    if (skipLevel) { hidden.push(line); continue; }
+    if (inFence || !line.trim()) { kept.push(line); continue; }
+    if (SCAFFOLD_LINE.some(r => r.test(line)) && !(author === "human" && firstProse)) { hidden.push(line); continue; }
+    const marker = (line.match(/^\s*(?:[-*]\s+|#{1,6}\s+)/) || [""])[0];
+    const sentences = stripExamples(line.slice(marker.length)).split(/(?<=[.!?])\s+(?=[A-Z(*`#])/);
+    const good = sentences.filter(t => !isScaffoldSentence(t));
+    if (good.length < sentences.length) hidden.push(sentences.filter(isScaffoldSentence).join(" "));
+    if (good.length) { kept.push(marker + good.join(" ")); firstProse = 0; }
+  }
+  return {text: kept.join("\n"), hidden};
+}
+
+function renderEntry(e) {
+  const f = filterBody(e.body, e.author);
+  const note = f.hidden.length ? tech("Task scaffolding hidden", f.hidden) : "";
+  return renderBody(f.text) + note;
+}
+// END render
+
+function entryHtml(e) {
+  return `<div class="e ${esc(e.author)}"><div class="who"><b>${ROLE[e.author] || esc(e.author)}</b> · ${esc(e.model)}` +
+    `<span class="ts">#${e.n} ${esc(e.ts)}</span></div>${renderEntry(e)}</div>`;
+}
+const openIds = new Set();
+async function refresh() {
+  const d = await (await fetch("/api/entries")).json();
+  const logEl = document.getElementById("log");
+  const open = [...logEl.querySelectorAll("details[open]")].map(x => x.dataset.k);
+  logEl.innerHTML = d.status === "BLOCKED"
+    ? `<div style="border:3px solid red;padding:8px;font-weight:bold">${esc(d.message)}</div>`
+    : d.entries.map(entryHtml).join("");
+  logEl.querySelectorAll("details.tech").forEach((x, i) => { x.dataset.k = i; if (open.includes(String(i))) x.open = 1; });
+}
+document.getElementById("log").addEventListener("click", ev => {
+  const c = ev.target.closest(".chip");
+  if (!c) return;
+  const openNow = c.classList.toggle("open");
+  c.textContent = openNow ? c.dataset.full : c.dataset.label;
+});
+document.getElementById("send").onclick = async () => {
+  const r = await fetch("/api/interject", {method: "POST", headers: {"Content-Type": "application/json", "X-Collab-View": "1"},
+    body: JSON.stringify({text: document.getElementById("text").value})});
+  document.getElementById("msg").textContent = r.ok ? "sent" : "error";
+  if (r.ok) { document.getElementById("text").value = ""; refresh(); }
+};
+refresh(); setInterval(refresh, 2000);
+</script>
