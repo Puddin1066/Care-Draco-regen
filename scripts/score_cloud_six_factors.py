@@ -36,7 +36,7 @@ import cost_burden_flag as cbf  # noqa: E402
 import us_fda_strike_ranking as fda_strike  # noqa: E402
 
 IN_TOP50 = ROOT / "private" / "approved_cloud_top50.csv"
-OUT_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_ranked.csv"
+OUT_CSV = ROOT / "private" / "approved_cloud_top50_six_factor_scored.csv"
 REPURPOSE_MONO = ROOT / "private" / "repurposedrugs_mono.csv"
 REPURPOSE_COMBI = ROOT / "private" / "repurposedrugs_combi.csv"
 MADRIGAL_FULL = ROOT / "private" / "madrigal_pair_scores_full.csv"
@@ -44,6 +44,8 @@ TXGNN_EDGES = ROOT / "private" / "txgnn_known_edges_full.csv"
 DRUGCOMB_SUMMARY = ROOT / "private" / "sources" / "drugcomb" / "snapshots" / "summary_v_1_5.csv"
 LINCS_SIGS = ROOT / "private" / "lincs" / "LINCS_L1000_Chem_Pert_Consensus_Sigs.txt"
 OPTIMUSKG_DIR = ROOT / "private" / "optimuskg"
+
+FOREIGN_APPROVED_STATUSES = frozenset({"foreign_fdc_only", "foreign_or_labeled_regimen"})
 
 # Verified major-market combination history (FDA Orange Book / Drugs@FDA / Purple Book /
 # FDA-labeled regimens, EMA 2026 SmPCs, PMDA Japan, CDSCO India, MFDS Korea, NMPA China)
@@ -316,12 +318,15 @@ def score_mechanistic_rationale(
     okg_a: dict,
     okg_b: dict,
 ) -> Tuple[float, str, str]:
-    """Weight 15: Reward pairs with NO combination history in any major market + complementary MOAs (0..5)."""
+    """Weight 15: Reward pairs absent from the US market (no US combination approval) + complementary MOAs (0..5).
+
+    Foreign-only approval (EMA, PMDA, CDSCO and others) earns the same market points as no history.
+    """
     k = pair_key(drug_a, drug_b)
     if k in VERIFIED_MAJOR_MARKET_COMBOS:
         status, note = VERIFIED_MAJOR_MARKET_COMBOS[k]
-        if status == "foreign_fdc_only" or status == "foreign_or_labeled_regimen":
-            market_pts = 0.75
+        if status in FOREIGN_APPROVED_STATUSES:
+            market_pts = 3.50
         elif status == "us_unapproved_kit_only":
             market_pts = 2.00
         else:
