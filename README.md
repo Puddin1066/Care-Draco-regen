@@ -43,3 +43,8 @@ Proposed thin modules: regen_diseases.py (target list), repurposedrugs.py (nativ
 - Existing commands: `python bootstrap.py`, `python ingest.py`, `python rank.py evidence.csv` (after annotation). Ranking weights in existing code are provisional and must be reconciled with official criteria before use.
 - This repository was public when last checked; keep proprietary candidate rankings, evidence packages and credentials outside public Git history. No GitHub Actions assumption; prefer local or authorized runtime execution.
 
+
+## Builder / challenger collaboration loop
+
+Two single-role agents (A builds, B challenges) exchange work through an append-only, hash-chained log,
+`collab/DISCUSSION_LOG.txt`. See `collab/PROTOCOL.md`. Start a cycle with `python -m collab.loop run`.
