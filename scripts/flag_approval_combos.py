@@ -113,7 +113,7 @@ def load_graph(kg_path: Path) -> ApprovalGraph:
 
 
 def load_target_nodes(mapping_path: Path) -> Dict[str, int]:
-    mapping = pd.read_csv(mapping_path, usecols=["mesh_id", "txgnn_node_index"], dtype=str)
+    mapping = pd.read_csv(mapping_path, usecols=["mesh_id", "txgnn_node_index"], dtype=str).fillna("")
     return {row.mesh_id: int(row.txgnn_node_index) for row in mapping.itertuples() if row.txgnn_node_index}
 
 
