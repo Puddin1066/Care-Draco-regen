@@ -68,7 +68,16 @@ No open database lists sex-specific efficacy for generic drug combinations. Thes
 
 LactMed and a label can close the lactation and pregnancy classification. They cannot by themselves mark `wh_efficacy_in_women=yes`. That gate still needs a posted trial result, a Drug Trials Snapshot subgroup statement, or an open-access paper that reports the outcome in women.
 
-Disease burden and dollar cost are still outside these sources. `wh_burden` and `burden_verified` stay `unknown` until a cited open cost or epidemiology source is added. The models do not fill them from memory.
+### Burden sources
+
+Female burden and US healthcare cost come from two public sources. Neither one is a substitute for the other. A download is stored as a `record` with the year, condition label, sex, measure, and figure that the table actually shows.
+
+| Source | What it can support | Access |
+|---|---|---|
+| IHME Global Burden of Disease, GBD 2023 results | `wh_burden`: prevalence, incidence, deaths, or years lived with disability for females in the United States | GBD Results tool, https://vizhub.healthdata.org/gbd-results/, after free registration, or a GHDx public file when one is posted for that cause. Use is under the IHME non-commercial user agreement. The organization Portal API is not anonymously open |
+| AHRQ MEPS Household Component | `burden_verified` when the downloaded table states US healthcare expenditures for the condition, and the female share of that spending when the table is split by sex | Medical Conditions dashboard, https://datatools.ahrq.gov/meps-hc/?tab=medical-conditions&dash=17, Excel download, plus the public-use Medical Conditions file for the same year |
+
+`wh_burden=yes` requires a female-specific figure from GBD or from a sex-split MEPS table. A total-population cost does not fill it. `burden_verified=yes` when the condition is on the named ReGen priority list in the criteria card, or when the MEPS table states the expenditure figure used for the challenge cost bar. The seats record the figure. They do not round it up to one billion dollars. If the download is missing, the gate stays `unknown`.
 
 ## What each seat must cover
 
@@ -93,8 +102,21 @@ ReGen candidate-identification lines:
 | Criteria map | Which official criteria does the cited evidence address, and which official criteria have no retrieved support? | No numeric score. A coverage note only |
 | Unappreciated female use | Do the accepted clinical lines plus `different_indication` meet the hit rule in `docs/womens-health-perspective.md`? | `wh_unappreciated`, `wh_miss_type`, `proposed_sex` |
 | Distinct package | Is this pair scientifically distinct from leads already accepted in this run, given the six-submission cap? | A queue note. It does not delete the other lead |
+| Burden | Is the condition on the named priority list, or does a MEPS table state its US expenditures? Does a female-specific GBD or MEPS figure exist? | `burden_verified`, `wh_burden` |
 
-`wh_burden`, `burden_verified`, and the 0–5 rating cells stay blank in this version. The exchange records that they were not sourced. A later human review may rate a closed case. The models do not invent the ratings.
+### Ratings
+
+The ranker reaches `hit` only when the five women's health ratings are numbers from 0 through 5. The seats write a rating only by applying this rubric to accepted records. Both seats must accept the same number. A rating is not a clinical judgment beyond the rubric, and it is not an official NIH weight.
+
+| Rating | 1 | 3 | 5 |
+|---|---|---|---|
+| `wh_efficacy` | One accepted source reports a favorable outcome in women | A second accepted source agrees | The favorable result is a women-only trial or a prespecified female analysis, and a second source agrees |
+| `wh_safety` | Label safety text was retrieved | Label text plus LactMed or a posted safety result were retrieved and no contraindication for the proposed adult population is named | Those sources classify pregnancy, lactation, and the pair interaction |
+| `wh_burden_rating` | One female-specific burden figure was retrieved | A GBD female measure and a sex-split MEPS figure were both retrieved | In one of those tables the female figure is at least half the both-sex figure for the same year and condition |
+| `wh_ddi` | Both label interaction sections were retrieved | Neither label names an unmitigated interaction between the two drugs | A retrieved source classifies the pair and the hormonal-therapy interaction |
+| `wh_stratification` | Proposed use is adult women | Sex and reproductive class are both specified | Sex, reproductive class, and the trial-gap token are all specified |
+
+Values 0, 2, and 4 are unused. If the seats cannot agree on a cell, that rating stays blank and the row stays in review.
 
 ## How a session runs
 
@@ -186,6 +208,9 @@ Use synthetic records in tests. Do not present those fixtures as candidate drugs
 - A registered trial with no posted results, and no open-access paper or Drug Trials Snapshot that reports women, leaves `wh_efficacy_in_women` as `unknown`.
 - A LactMed record may support the lactation half of `wh_reproductive_class` and may not set `wh_efficacy_in_women`.
 - A generic with no Drug Trials Snapshot stays eligible for review. The absence is not a negative sex finding.
+- A GBD female prevalence figure can set `wh_burden` to `yes` and cannot set `burden_verified`.
+- A MEPS table that states condition expenditures can set `burden_verified` to `yes` only for the figure printed in that table.
+- Two seats applying the rating rubric to the same accepted records can fill the five ratings. A blank rating leaves the row in review.
 - A posted null result in women that the clinical seat accepts sets `wh_efficacy_in_women` to `no` even if the ReGen seat wants a hit.
 - A female signal with no trial-gap token, or with no `different_indication`, does not set `wh_unappreciated` to `yes`.
 - Disagreement after the revision round leaves the disputed gate `unknown`.
