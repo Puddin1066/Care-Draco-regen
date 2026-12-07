@@ -477,13 +477,13 @@ def run_session(case,records,clinical=None,regen=None,rating_rejects=()):
     records=list(records)
     clinical=clinical or FactSeat('clinical')
     regen=regen or FactSeat('regen')
-    transcript=[{'type':'record','id':r['id'],'source':r['source'],'kind':r['kind']} for r in records]
+    transcript=[{'type':'record','id':r['id'],'source':r['source'],'kind':r['kind'],'url':r.get('url') or ''} for r in records]
     agreed={}
     accepted=[]
     for claim in clinical.propose(case,records)+regen.propose(case,records):
         other=regen if claim['owner']=='clinical' else clinical
         reply=other.challenge(claim,case,records)
-        transcript.append({'type':'claim','gate':claim['gate'],'value':claim['value'],'record_ids':claim['record_ids'],'seat':claim['owner']})
+        transcript.append({'type':'claim','gate':claim['gate'],'value':claim['value'],'record_ids':claim['record_ids'],'seat':claim['owner'],'line':claim.get('line') or '','text':claim.get('text') or ''})
         transcript.append({'type':'challenge','gate':claim['gate'],'reply':reply,'seat':other.name})
         if reply=='insufficient':
             transcript.append({'type':'claim','gate':claim['gate'],'value':claim['value'],'record_ids':claim['record_ids'],'seat':claim['owner'],'revision':1})
@@ -492,6 +492,11 @@ def run_session(case,records,clinical=None,regen=None,rating_rejects=()):
         value=_write(claim,reply)
         agreed[claim['gate']]=value
         if value==claim['value'] and reply=='accept':accepted.append(claim)
+    for seat in (clinical,regen):
+        extra=getattr(seat,'discards',None)
+        if not extra:continue
+        for text in extra():
+            if text:transcript.append({'type':'discard','seat':seat.name,'text':text})
     unapp,miss=_compose(agreed)
     agreed['wh_unappreciated']=unapp
     cited_ids=set(_cited(accepted))

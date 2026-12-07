@@ -1,6 +1,6 @@
 # Two-model exchange for CARE lead identification
 
-Status: dated 2026-12-07. `exchange.py` implements the record broker, veto resolution, and rating rubric. The default seats read records and are not models. Model prompts and a user interface are not implemented. Research prioritization only. This is not a treatment recommendation, not an official NIH score, and not an estimate of therapeutic success or challenge success.
+Status: dated 2026-12-07. `exchange.py` resolves a case from cited records. `discussion.py` reads a text turn from each seat and prints the conversation. A sentence with no supporting record is set aside. `python discuss.py` prints the synthetic fixture conversation. A live model endpoint is not connected. Research prioritization only. This is not a treatment recommendation, not an official NIH score, and not an estimate of therapeutic success or challenge success.
 
 ## Purpose
 
@@ -197,7 +197,7 @@ Proprietary rankings stay outside public git, consistent with the repository rul
 
 ## Out of scope
 
-`exchange.py` implements the broker, the resolution rules, and the rubric. Model prompts and a user interface are not implemented. Paywalled papers and controlled-access cohorts such as the Women's Health Initiative, All of Us, or dbGaP stay out of scope. The rubric writes the 0–5 ratings. Neither seat invents them. The session does not generate doses for pregnancy, lactation, or patients under 18.
+`exchange.py` implements the broker, the resolution rules, and the rubric. `discussion.py` implements the text turn. Paywalled papers and controlled-access cohorts such as the Women's Health Initiative, All of Us, or dbGaP stay out of scope. The rubric writes the 0–5 ratings. A live model endpoint is not connected. The session does not generate doses for pregnancy, lactation, or patients under 18.
 
 ## Checks
 
