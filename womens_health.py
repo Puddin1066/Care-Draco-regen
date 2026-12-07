@@ -7,10 +7,13 @@ only women's health path to exclusion. docs/womens-health-perspective.md
 import math
 
 WH_FAIL_GATES=('wh_burden','wh_efficacy_in_women','wh_safety_in_women','wh_population_ddi')
+TRIAL_MISS=('sex_not_reported','women_excluded','male_predominant','endpoint_mismatch','subgroup_not_pursued')
+INDICATION_MISS=('different_indication',)
+MISS_TYPES=TRIAL_MISS+INDICATION_MISS
 WH_RATINGS=('wh_efficacy','wh_safety','wh_burden_rating','wh_ddi','wh_stratification')
 WH_WEIGHTS={'wh_efficacy':40,'wh_safety':25,'wh_burden_rating':15,'wh_ddi':10,'wh_stratification':10}
-WH_INPUT_COLUMNS=('proposed_sex','wh_adults_only',*WH_FAIL_GATES,'wh_regimen_fit','wh_reproductive_class','wh_reproductive_note','wh_contraception_ddi','wh_evidence_urls',*WH_RATINGS)
-_BLANKS=set(WH_RATINGS)|{'wh_reproductive_note','wh_evidence_urls'}
+WH_INPUT_COLUMNS=('proposed_sex','wh_adults_only',*WH_FAIL_GATES,'wh_unappreciated','wh_miss_type','wh_regimen_fit','wh_reproductive_class','wh_reproductive_note','wh_contraception_ddi','wh_evidence_urls',*WH_RATINGS)
+_BLANKS=set(WH_RATINGS)|{'wh_reproductive_note','wh_evidence_urls','wh_miss_type'}
 if sum(WH_WEIGHTS.values())!=100 or set(WH_WEIGHTS)!=set(WH_RATINGS):
     raise RuntimeError('WH_WEIGHTS must match WH_RATINGS and sum to 100')
 
@@ -19,6 +22,14 @@ def blank_annotation():
 
 def _token(r,key):
     return str(r.get(key) or '').strip().casefold()
+
+def _miss_types(r):
+    raw=str(r.get('wh_miss_type') or '').strip().casefold().replace('|',',')
+    return [part.strip() for part in raw.split(',') if part.strip()]
+
+def _miss_covers_objective(types):
+    found=set(types)
+    return found<=set(MISS_TYPES) and bool(found&set(TRIAL_MISS)) and bool(found&set(INDICATION_MISS))
 
 def _join(*parts):
     items=[]
@@ -31,8 +42,9 @@ def _join(*parts):
 def assess_womens_health(r):
     """Return wh_status, wh_priority, wh_reason.
 
-    wh_status is not_applicable, review, excluded, or applied.
-    wh_priority is set only for applied rows. It is not a regen_score.
+    wh_status is not_applicable, review, excluded, miss, or hit.
+    hit means a cited female therapeutic signal that earlier trials and the
+    labeled indications did not target. wh_priority is set only for hits.
     """
     sex=_token(r,'proposed_sex')
     if sex=='men':return 'not_applicable',None,''
@@ -61,18 +73,23 @@ def assess_womens_health(r):
     elif contra=='na':
         if repro!='pregnancy_excluded':invalid.append('invalid:wh_contraception_ddi')
     elif contra!='yes':invalid.append('invalid:wh_contraception_ddi')
+    unapp=_token(r,'wh_unappreciated')
+    if unapp in ('','unknown'):unknown.append('wh_unappreciated')
+    elif unapp=='yes' and not _miss_covers_objective(_miss_types(r)):invalid.append('invalid:wh_miss_type')
+    elif unapp not in ('yes','no'):invalid.append('invalid:wh_unappreciated')
     if failures:return 'excluded',None,','.join(failures)
     if repro in ('acceptable','pregnancy_excluded') and not str(r.get('wh_reproductive_note') or '').strip():
         unknown.append('wh_reproductive_note')
     if not str(r.get('wh_evidence_urls') or '').strip():unknown.append('wh_evidence_urls')
     if invalid or unknown or holds:
         return 'review',None,_join(','.join(invalid),','.join(unknown),','.join(holds))
+    if unapp=='no':return 'miss',None,'wh_unappreciated'
     try:
         values={k:float(r[k]) for k in WH_RATINGS}
         if not all(math.isfinite(v) and 0<=v<=5 for v in values.values()):raise ValueError
     except (KeyError,ValueError,TypeError):
         return 'review',None,'missing or invalid ratings'
-    return 'applied',sum(values[k]*w/5 for k,w in WH_WEIGHTS.items()),''
+    return 'hit',sum(values[k]*w/5 for k,w in WH_WEIGHTS.items()),''
 
 def integrate(proposed_sex,main_status,main_score,main_reason,wh_status,wh_priority,wh_reason):
     """Apply the lens without folding it into regen_score.

@@ -1,8 +1,20 @@
 # Women's health perspective for ReGen combination prioritization
 
-Status: internal CARE review lens, dated 2026-12-07. Research prioritization only. This is not a treatment recommendation, not an official NCATS or NIH score, and not an estimate of challenge success.
+Status: internal CARE review lens, dated 2026-12-07. Research prioritization only. This is not a treatment recommendation, not an official NCATS or NIH score, and not an estimate of therapeutic success or challenge success.
 
-The lens asks whether a two-drug hypothesis has a cited adult-female benefit-risk case. `rank.py` applies it beside the provisional regen score. It does not add the two scores together, and it does not change `WEIGHTS`.
+## Objective
+
+Identify repurposing combinations with a cited therapeutic signal in adult women that earlier trials did not target and that the labeled indications did not target.
+
+A row is a `hit` only when all three are cited in `wh_evidence_urls`:
+
+1. A favorable human signal in women on a relevant endpoint (`wh_efficacy_in_women=yes`). A DRACO score or a RepurposeDrugs score is not that signal.
+2. Earlier trials missed that effect. `wh_miss_type` includes at least one of `sex_not_reported`, `women_excluded`, `male_predominant`, `endpoint_mismatch`, or `subgroup_not_pursued`.
+3. The labeled indications targeted a different use (`different_indication` is also in `wh_miss_type`).
+
+Separate the tokens with `|`. `wh_unappreciated=yes` is the reviewer's conclusion that both the trials and the labels missed this female use. `wh_unappreciated=no` means the female use was already the point of the earlier trials or the label. That row is a `miss`: it can stay rankable on the ordinary ReGen score, and it does not enter the objective shortlist.
+
+`rank.py` keeps `regen_score` unchanged. It sorts rankable hits ahead of other rankable pairs.
 
 ## What the perspective is
 
@@ -25,7 +37,9 @@ Official source: ReGen judging criteria, challenge priorities, FAQ, and submissi
 | `proposed_sex` | New population versus the USPI population | `women`, `both`, or `men`. Any other value, including blank, stays in women's health review. `men` records `not_applicable` and does not change the regen score. |
 | `wh_adults_only` | Dose, duration, and population | `yes` means the proposed use is age 18 and older. `no` holds the row in review. |
 | `wh_burden` | Priority disease, or a cited cost for any other condition | A cited source reports nontrivial prevalence, incidence, severity, mortality, or healthcare cost in women. `no` means cited evidence that women are not a meaningful population for this indication. The named priority list does not satisfy this item. |
-| `wh_efficacy_in_women` | Clinical or real-world signal in the new population | Outcomes in women are reported from a women-only cohort or from a sex-disaggregated or prespecified female analysis. A pooled result that does not report women stays `unknown`. A null or unfavorable result in women is `no`. |
+| `wh_efficacy_in_women` | Clinical or real-world signal in the new population | A cited favorable therapeutic signal in women, from a women-only cohort or a sex-disaggregated analysis. A pooled result that does not report women stays `unknown`. A null or unfavorable result in women is `no`. A model score does not satisfy this item. |
+| `wh_unappreciated` | New indication versus the labeled population and the earlier trials | `yes` only when the female use was not the aim of the earlier trials and not the targeted labeled indication. `no` when either one already aimed at this use in women. |
+| `wh_miss_type` | Same contrast, recorded as tokens | With `wh_unappreciated=yes`, include `different_indication` and at least one trial token: `sex_not_reported`, `women_excluded`, `male_predominant`, `endpoint_mismatch`, `subgroup_not_pursued`. |
 | `wh_safety_in_women` | Safety at the proposed dose and duration | The label plus clinical or real-world evidence addresses female safety for the combination at the proposed regimen. Absence of a warning stays `unknown`. |
 | `wh_reproductive_class` | Contraindications, warnings, and the new population | `acceptable`, `pregnancy_excluded`, `contraindicated`, or `unknown`. Passing classes require `wh_reproductive_note`. |
 | `wh_contraception_ddi` | Interactions with drugs the new population may use | Hormonal contraception and menopausal hormone therapy. `na` is valid only with `pregnancy_excluded`. |
@@ -56,26 +70,27 @@ These are review questions, not a drug list. Mark the safety or interaction item
 
 `wh_contraception_ddi` uses `yes`, `na`, `unmitigated`, and `unknown`. `unmitigated` means a cited hormonal interaction with no stated mitigation. `na` is allowed only when the class is `pregnancy_excluded` and the note says why contraception and, where relevant, menopausal hormone therapy are outside the proposed use.
 
-## Ratings and the tie-break
+## Ratings and sort order
 
-When every required item passes, reviewers score five judgments from 0 through 5. The internal weights sum to 100 and are provisional:
+When the gates support a hit, reviewers score five judgments from 0 through 5. The internal weights sum to 100 and are provisional. They order the hit shortlist. They are not added to `regen_score`:
 
 | Rating | Weight | What a higher score means |
 |---|---|---|
-| `wh_efficacy` | 40 | Human evidence in women is stronger and more relevant to the proposed regimen |
+| `wh_efficacy` | 40 | The unappreciated therapeutic signal in women is stronger and closer to the proposed regimen |
 | `wh_safety` | 25 | Female safety, including the reproductive class, is better characterized and more acceptable |
 | `wh_burden_rating` | 15 | Cited burden in women is larger or more clearly unmet |
 | `wh_ddi` | 10 | Pair and population interactions are more completely classified |
 | `wh_stratification` | 10 | Sex, menopause, or reproductive stratum is defined where it would change benefit-risk, or cited data support pooling |
 
-A rating of 0 is allowed. The row can still be `applied`. A priority of 0 does not break a tie.
+A rating of 0 is allowed. The row can still be a hit. Among hits, a priority of 0 sorts after hits with a positive priority.
 
-Sort order among reviewed rows:
+Sort order:
 
 1. Rankable rows precede review and excluded rows.
-2. Higher provisional `regen_score` precedes a lower one. A stronger overall evidence package stays ahead of a weaker package that has a completed women's health file.
-3. Among rankable rows with the same regen score, a women's health priority above 0 breaks the tie. Men-only rows, incomplete women's health rows, and applied rows scored 0 share the next place.
-4. DRACO score is the last tie-break among rankable rows. It does not measure synergy, efficacy, or award probability.
+2. Rankable hits precede other rankable rows. A hit with a lower regen score still sorts ahead of a non-hit with a higher regen score.
+3. Among hits, higher `wh_priority` comes first, then higher `regen_score`.
+4. Among other rankable rows, higher `regen_score` comes first. Men-only rows, misses, and unfinished women's health rows compete here.
+5. DRACO score is the last tie-break among rankable rows. It does not measure synergy, efficacy, or the chance of an award.
 
 ## How an affirmative finding changes the queue
 
@@ -86,7 +101,8 @@ Sort order among reviewed rows:
 | `women` or `both` | Unknown, invalid, missing URL or note, bad ratings, regimen `no`, or minors included | `review` on the women's health column; main status unchanged |
 | `women` | Affirmative failure | Main status becomes `excluded` |
 | `both` | Affirmative failure | A rankable row returns to `review` so the population can be narrowed or the finding reconciled. It is not left as a pooled success. An already excluded row stays excluded. |
-| `women` or `both` | `applied` | Main status unchanged. Priority is reported separately and used only as the tie-break above. |
+| `women` or `both` | `hit` | Main status unchanged. The row leads the rankable queue, ordered by `wh_priority`. |
+| `women` or `both` | `miss` (`wh_unappreciated=no`) | Main status unchanged. The female use was already appreciated. The row stays with the other non-hits. |
 
 Affirmative failures are: `wh_burden=no`, `wh_efficacy_in_women=no`, `wh_safety_in_women=no`, `wh_population_ddi=no`, `wh_reproductive_class=contraindicated`, and `wh_contraception_ddi=unmitigated`.
 
@@ -102,9 +118,9 @@ A male-specific indication uses `proposed_sex=men`. The women's health lens then
 
 ## Boundaries
 
-This file and `womens_health.py` do the following work: they force adult female benefit-risk to be explicit, they keep missing sex-specific data visible, and they use a completed female evidence file as a tie-break inside an existing evidence score.
+This file and `womens_health.py` identify follow-up candidates: a cited therapeutic signal in adult women, a cited reason the earlier trials missed it, and a labeled indication aimed at a different use. Missing sex-specific data stays visible as review. An unfinished row is not treated as a hidden benefit.
 
-They do not invent prevalence, cost, interaction, or outcome facts. They do not certify generic status, patents, exclusivity, or the $1 billion burden threshold. They do not average DRACO, RepurposeDrugs, and this priority. They do not treat reproductive medicine as the whole of women's health. They do not generate doses for pregnancy, lactation, or patients under 18.
+They do not invent prevalence, cost, interaction, or outcome facts. They do not turn a model score into a female effect. They do not certify generic status, patents, exclusivity, or the $1 billion burden threshold. They do not average DRACO, RepurposeDrugs, and this priority. They do not treat reproductive medicine as the whole of women's health. They do not generate doses for pregnancy, lactation, or patients under 18.
 
 ## Sources
 

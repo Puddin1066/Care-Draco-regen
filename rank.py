@@ -3,7 +3,9 @@ Required CSV columns: disease,drug_a,drug_b,source,draco_score,evidence_urls,
 the gates (yes/no/unknown) and reviewer ratings (0..5).
 
 Women's-health columns are optional. A missing proposed_sex leaves that lens
-in review and leaves regen_score unchanged. docs/womens-health-perspective.md
+in review and leaves regen_score unchanged. Rankable hits, pairs with a cited
+female signal that earlier trials and labeled indications did not target, sort
+ahead of other rankable pairs. docs/womens-health-perspective.md
 """
 import argparse,csv,math
 from womens_health import assess_womens_health,integrate
@@ -29,11 +31,12 @@ def annotate(r):
     return integrate(r.get('proposed_sex'),status,score,reason,wh_status,wh_priority,wh_reason)
 def sort_key(r):
     rankable=r['status']=='rankable'
+    hit=rankable and r.get('wh_status')=='hit'
     score=r['regen_score'] if rankable and isinstance(r['regen_score'],(int,float)) else -1
     priority=r.get('wh_priority')
-    wh=priority if rankable and r.get('wh_status')=='applied' and isinstance(priority,(int,float)) and priority>0 else -1
+    wh=priority if hit and isinstance(priority,(int,float)) and priority>0 else -1
     draco=float(r['draco_score']) if rankable else -1
-    return (rankable,score,wh,draco)
+    return (rankable,hit,wh,score,draco)
 def ordered(rows):
     seen=set();out=[]
     for r in rows:

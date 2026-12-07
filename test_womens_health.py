@@ -19,6 +19,8 @@ def ready(**overrides):
         'wh_adults_only':'yes',
         'wh_burden':'yes',
         'wh_efficacy_in_women':'yes',
+        'wh_unappreciated':'yes',
+        'wh_miss_type':'different_indication|sex_not_reported',
         'wh_safety_in_women':'yes',
         'wh_population_ddi':'yes',
         'wh_regimen_fit':'yes',
@@ -39,7 +41,7 @@ class WomensHealth(unittest.TestCase):
     def test_applied_does_not_change_regen_score(self):
         status,score,reason,wh_status,wh_priority,wh_reason=annotate(ready(wh_stratification='0'))
         self.assertEqual((status,score,reason),( 'rankable',100.0,''))
-        self.assertEqual(wh_status,'applied')
+        self.assertEqual(wh_status,'hit')
         self.assertEqual(wh_priority,90.0)
         self.assertEqual(wh_reason,'')
 
@@ -79,7 +81,7 @@ class WomensHealth(unittest.TestCase):
     def test_completed_lens_does_not_repair_eligibility(self):
         status,_,_,wh_status,wh_priority,_=annotate(ready(generic_a='no'))
         self.assertEqual(status,'excluded')
-        self.assertEqual(wh_status,'applied')
+        self.assertEqual(wh_status,'hit')
         self.assertEqual(wh_priority,100.0)
 
     def test_regimen_and_minors_hold_without_exclusion(self):
@@ -94,8 +96,8 @@ class WomensHealth(unittest.TestCase):
         self.assertIn('wh_reproductive_note',assess_womens_health(ready(wh_reproductive_note='  '))[2])
         status,_,_,wh_status,_,_=annotate(ready(wh_reproductive_class='contraindicated'))
         self.assertEqual((status,wh_status),('excluded','excluded'))
-        applied=assess_womens_health(ready(wh_reproductive_class='acceptable',wh_contraception_ddi='yes'))
-        self.assertEqual(applied[0],'applied')
+        hit=assess_womens_health(ready(wh_reproductive_class='acceptable',wh_contraception_ddi='yes'))
+        self.assertEqual(hit[0],'hit')
 
     def test_invalid_and_ratings(self):
         self.assertEqual(assess_womens_health(ready(wh_burden='na'))[2],'invalid:wh_burden')
@@ -103,17 +105,28 @@ class WomensHealth(unittest.TestCase):
         self.assertEqual(assess_womens_health(ready(wh_efficacy='nan'))[2],'missing or invalid ratings')
         self.assertEqual(assess_womens_health(ready(wh_ddi='6'))[0],'review')
 
-    def test_zero_priority_does_not_break_ties(self):
+    def test_hits_sort_ahead_of_other_rankable_pairs(self):
         men=ready(proposed_sex='men',drug_a='Drug M',drug_b='Drug N')
+        appreciated=ready(wh_unappreciated='no',drug_a='Drug Q',drug_b='Drug R')
         zero=ready(**{k:'0' for k in WH_WEIGHTS},drug_a='Drug Y',drug_b='Drug Z')
-        strong=ready(wh_efficacy='1',drug_a='Drug C',drug_b='Drug D')
-        weak_regen=ready(human_efficacy='4',drug_a='Drug E',drug_b='Drug F')
-        out=ordered([men,zero,weak_regen,strong])
-        self.assertEqual([r['drug_a'] for r in out],['Drug C','Drug M','Drug Y','Drug E'])
-        self.assertEqual(out[0]['wh_priority'],68.0)
-        self.assertEqual(out[3]['regen_score'],92.0)
-        self.assertEqual(out[3]['wh_priority'],100.0)
-        self.assertEqual(out[2]['wh_priority'],0.0)
+        mid=ready(wh_efficacy='1',drug_a='Drug C',drug_b='Drug D')
+        strongest=ready(human_efficacy='4',drug_a='Drug E',drug_b='Drug F')
+        out=ordered([men,zero,appreciated,strongest,mid])
+        self.assertEqual([r['drug_a'] for r in out],['Drug E','Drug C','Drug Y','Drug M','Drug Q'])
+        self.assertEqual([r['wh_status'] for r in out],['hit','hit','hit','not_applicable','miss'])
+        self.assertEqual(out[0]['wh_priority'],100.0)
+        self.assertEqual(out[0]['regen_score'],92.0)
+        self.assertEqual(out[1]['wh_priority'],68.0)
+        self.assertEqual(out[1]['regen_score'],100.0)
+        self.assertEqual(out[4]['status'],'rankable')
+
+    def test_objective_requires_trial_gap_and_different_indication(self):
+        self.assertEqual(assess_womens_health(ready(wh_miss_type='different_indication'))[0],'review')
+        self.assertEqual(assess_womens_health(ready(wh_miss_type='different_indication,male_predominant'))[0],'hit')
+        self.assertEqual(assess_womens_health(ready(wh_miss_type='sex_not_reported'))[2],'invalid:wh_miss_type')
+        self.assertEqual(assess_womens_health(ready(wh_unappreciated='unknown'))[0],'review')
+        status,score,reason,wh_status,priority,wh_reason=annotate(ready(wh_unappreciated='no'))
+        self.assertEqual((status,score,wh_status,priority,reason,wh_reason),('rankable',100.0,'miss',None,'','wh_unappreciated'))
 
     def test_duplicate_pair(self):
         with self.assertRaises(ValueError):
@@ -137,7 +150,7 @@ class WomensHealth(unittest.TestCase):
         self.assertEqual(out[0]['drug_a'],'Drug A')
         self.assertEqual(out[1]['drug_a'],'Drug C')
         self.assertEqual(out[0]['status'],'rankable')
-        self.assertEqual(out[0]['wh_status'],'applied')
+        self.assertEqual(out[0]['wh_status'],'hit')
         self.assertEqual(out[0]['regen_score'],'100.0')
         self.assertEqual(out[0]['wh_priority'],'100.0')
         self.assertEqual(out[1]['wh_status'],'not_applicable')
