@@ -1,6 +1,6 @@
 # Two-model exchange for CARE lead identification
 
-Status: specification only, dated 2026-12-07. No code in this document is implemented. Research prioritization only. This is not a treatment recommendation, not an official NIH score, and not an estimate of therapeutic success or challenge success.
+Status: dated 2026-12-07. `exchange.py` implements the record broker, veto resolution, and rating rubric. The default seats read records and are not models. Model prompts and a user interface are not implemented. Research prioritization only. This is not a treatment recommendation, not an official NIH score, and not an estimate of therapeutic success or challenge success.
 
 ## Purpose
 
@@ -77,7 +77,7 @@ Female burden and US healthcare cost come from two public sources. Neither one i
 | IHME Global Burden of Disease, GBD 2023 results | `wh_burden`: prevalence, incidence, deaths, or years lived with disability for females in the United States | GBD Results tool, https://vizhub.healthdata.org/gbd-results/, after free registration, or a GHDx public file when one is posted for that cause. Use is under the IHME non-commercial user agreement. The organization Portal API is not anonymously open |
 | AHRQ MEPS Household Component | `burden_verified` when the downloaded table states US healthcare expenditures for the condition, and the female share of that spending when the table is split by sex | Medical Conditions dashboard, https://datatools.ahrq.gov/meps-hc/?tab=medical-conditions&dash=17, Excel download, plus the public-use Medical Conditions file for the same year |
 
-`wh_burden=yes` requires a female-specific figure from GBD or from a sex-split MEPS table. A total-population cost does not fill it. `burden_verified=yes` when the condition is on the named ReGen priority list in the criteria card, or when the MEPS table states the expenditure figure used for the challenge cost bar. The seats record the figure. They do not round it up to one billion dollars. If the download is missing, the gate stays `unknown`.
+`wh_burden=yes` requires a female-specific figure from GBD or from a sex-split MEPS table. A total-population cost does not fill it. `burden_verified=yes` when the condition is on the named ReGen priority list in the criteria card, or when a total-population MEPS expenditure is at least the published annual bar. The seats store that expenditure as printed. They do not round it up to the bar. A total-population figure below the bar sets `burden_verified` to `no`. A figure that does not parse stays `unknown`. A female-only expenditure is stored and does not answer the cost gate. If the download is missing, the gate stays `unknown`.
 
 ## What each seat must cover
 
@@ -195,13 +195,13 @@ Each session stores:
 
 Proprietary rankings stay outside public git, consistent with the repository rule.
 
-## Out of scope for this spec
+## Out of scope
 
-This document does not implement retrieval, model calls, prompts, or a user interface. It does not open paywalled papers or controlled-access cohorts such as the Women's Health Initiative, All of Us, or dbGaP. It does not let either model assign the 0–5 ratings. It does not generate doses for pregnancy, lactation, or patients under 18.
+`exchange.py` implements the broker, the resolution rules, and the rubric. Model prompts and a user interface are not implemented. Paywalled papers and controlled-access cohorts such as the Women's Health Initiative, All of Us, or dbGaP stay out of scope. The rubric writes the 0–5 ratings. Neither seat invents them. The session does not generate doses for pregnancy, lactation, or patients under 18.
 
-## Checks a later implementation must pass
+## Checks
 
-Use synthetic records in tests. Do not present those fixtures as candidate drugs.
+Covered by `test_exchange.py` with synthetic records and mocked API payloads. Those fixtures are not candidate drugs.
 
 - No Orange Book row for an ingredient leaves `patent_free_*` and `generic_*` as `unknown`.
 - An unexpired patent that both seats accept sets `patent_free_*` to `no`.
@@ -209,7 +209,7 @@ Use synthetic records in tests. Do not present those fixtures as candidate drugs
 - A LactMed record may support the lactation half of `wh_reproductive_class` and may not set `wh_efficacy_in_women`.
 - A generic with no Drug Trials Snapshot stays eligible for review. The absence is not a negative sex finding.
 - A GBD female prevalence figure can set `wh_burden` to `yes` and cannot set `burden_verified`.
-- A MEPS table that states condition expenditures can set `burden_verified` to `yes` only for the figure printed in that table.
+- A total-population MEPS expenditure is stored as printed. It sets `burden_verified` to `yes` only when that printed figure meets the published bar. A female-only figure does not.
 - Two seats applying the rating rubric to the same accepted records can fill the five ratings. A blank rating leaves the row in review.
 - A posted null result in women that the clinical seat accepts sets `wh_efficacy_in_women` to `no` even if the ReGen seat wants a hit.
 - A female signal with no trial-gap token, or with no `different_indication`, does not set `wh_unappreciated` to `yes`.
