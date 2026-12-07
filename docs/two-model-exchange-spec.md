@@ -39,7 +39,7 @@ ClinicalTrials.gov API v2 is the source of record: https://clinicaltrials.gov/ap
 
 The public AACT database (https://aact.ctti-clinicaltrials.org/) may be used as a bulk mirror of the same registry. When the mirror and the registry disagree, the registry record wins.
 
-For each ingredient and for the pair, retrieve NCT id, overall status, phase, enrollment, sex eligibility, eligibility text, interventions, primary and secondary outcomes, whether results are posted, baseline counts by sex, and outcome analyses by sex when those fields exist. A registry entry proves that a study was registered. It does not prove efficacy. Sex-specific benefit counts only when a posted result reports women.
+For each ingredient and for the pair, retrieve NCT id, overall status, phase, enrollment, sex eligibility, eligibility text, interventions, primary and secondary outcomes, whether results are posted, baseline counts by sex, and outcome analyses by sex when those fields exist. A registry entry proves that a study was registered. It does not prove efficacy. Sex-specific benefit counts when a posted result, a Drug Trials Snapshot subgroup statement, or an open-access paper reports women. LactMed does not supply that benefit.
 
 ### ReGen judging criteria
 
@@ -52,7 +52,23 @@ A local criteria card, versioned in the repo, quotes the public challenge pages 
 
 The card is the only criteria text the models may cite. Each item on the card has a stable id. Models cite that id. They do not invent judge preferences, weights, or award odds. A human replaces the card when the public pages change.
 
-Mechanism, burden, and dollar cost are outside these three sources. Those gates stay `unknown` until a later spec adds a source. The models do not fill them from memory.
+Either seat may request more records during the discussion. A broker runs the call against the allowlist below, stores the response as an immutable `record`, and shows that same response to both seats. The models do not hold credentials, do not call hosts outside the allowlist, and do not treat a failed or empty call as a negative finding. Each request names the discussion line it serves. Cap the session at 12 calls per seat, reuse a cached response for the same query, and honor the source's rate limit.
+
+### Women's health sources
+
+No open database lists sex-specific efficacy for generic drug combinations. These public sources cover narrower women's health facts. A missing record stays `unknown`.
+
+| Source | What it can support | Access | What it does not do |
+|---|---|---|---|
+| LactMed, Drugs and Lactation Database | Lactation section of `wh_reproductive_class`: milk levels, infant effects, and cited alternatives | Free search on NCBI Bookshelf, plus the NLM LitArch open-access bulk download. The old TOXNET API is retired | Efficacy in adult women, pregnancy risk, patents |
+| FDA Drug Trials Snapshots | Sex composition of pivotal trials, and any stated subgroup difference in benefit or side effects, for novel drugs and original biologics approved from 2015 onward | Public FDA pages and annual summary reports. No query API | Generics approved before the program, and a missing snapshot is not evidence of no sex difference |
+| openFDA drug-label API | Pregnancy, lactation, and reproductive-potential text, plus labeled indication, dose, and warnings | https://open.fda.gov/apis/drug/label/ and https://api.fda.gov/drug/label.json | A women's health registry. The text is the product label |
+| Europe PMC REST API | Open-access papers and abstracts that report outcomes in women | https://www.ebi.ac.uk/europepmc/webservices/rest/search | Paywalled full text. An abstract that does not report women does not fill `wh_efficacy_in_women` |
+| PubMed DART filter | A literature query for developmental and reproductive toxicology | The filter strategy is public, and the standalone DART database is closed. NLM marks the strategy as not updated | A curated drug record |
+
+LactMed and a label can close the lactation and pregnancy classification. They cannot by themselves mark `wh_efficacy_in_women=yes`. That gate still needs a posted trial result, a Drug Trials Snapshot subgroup statement, or an open-access paper that reports the outcome in women.
+
+Disease burden and dollar cost are still outside these sources. `wh_burden` and `burden_verified` stay `unknown` until a cited open cost or epidemiology source is added. The models do not fill them from memory.
 
 ## What each seat must cover
 
@@ -63,9 +79,9 @@ Clinical and sciences lines:
 | Line | Question | Gate it may fill |
 |---|---|---|
 | Trial record | Which NCT ids match each drug and the pair, for the proposed condition and for the labeled uses? | `clinical_signal` stays `unknown` when no posted human result exists |
-| Female signal | Is there a favorable posted result in women, a null or unfavorable result, or no sex-specific result? | `wh_efficacy_in_women` |
+| Female signal | Is there a favorable result in women from a posted trial, a Drug Trials Snapshot, or an open-access paper, a null or unfavorable result, or no sex-specific result? | `wh_efficacy_in_women` |
 | Trial gap | Did those earlier trials exclude women, enroll a male-majority sample, omit sex-specific results, use an endpoint that misses the female presentation, or leave a female subgroup unpursued? | Trial tokens inside `wh_miss_type` |
-| Safety and reproduction | What do the label and posted results say about safety, pregnancy, lactation, and hormonal therapy for this adult population? | `safety_acceptable`, `wh_safety_in_women`, `wh_reproductive_class`, `wh_contraception_ddi` |
+| Safety and reproduction | What do the openFDA label text, LactMed, and posted results say about safety, pregnancy, lactation, and hormonal therapy for this adult population? | `safety_acceptable`, `wh_safety_in_women`, `wh_reproductive_class`, `wh_contraception_ddi` |
 | Dose and formulation experience | What dose, duration, and existing dosage form were actually studied or labeled? | `wh_regimen_fit`, and input to `no_reformulation` |
 
 ReGen candidate-identification lines:
@@ -100,14 +116,14 @@ sequenceDiagram
   end
   CS->>RI: accept, reject, or insufficient on each ReGen claim
   RI->>CS: accept, reject, or insufficient on each clinical claim
-  Note over CS,RI: One follow-up retrieval round is allowed, then one revision
+  Note over CS,RI: Allowlisted API calls during the exchange, then one revision
   RI->>CS: synthesis of accepted values and remaining unknowns
   CS->>Rank: agreed row, or the row stays unknown where they differ
 ```
 
 Turn budget for the default path:
 
-- Retrieval runs before either model speaks. Each seat may request one follow-up query after the opening.
+- Retrieval runs before either model speaks. During the discussion each seat may request up to 12 allowlisted API or bulk-file lookups, including one revision pass.
 - Opening claims are parallel.
 - One challenge pass each way.
 - One revision each, limited to claims the other seat marked insufficient.
@@ -159,7 +175,7 @@ Proprietary rankings stay outside public git, consistent with the repository rul
 
 ## Out of scope for this spec
 
-This document does not implement retrieval, model calls, prompts, or a user interface. It does not add PubMed, label-PDF parsing beyond fields already quoted from Orange Book and trial records, or burden-cost sources. It does not let either model assign the 0–5 ratings. It does not generate doses for pregnancy, lactation, or patients under 18.
+This document does not implement retrieval, model calls, prompts, or a user interface. It does not open paywalled papers or controlled-access cohorts such as the Women's Health Initiative, All of Us, or dbGaP. It does not let either model assign the 0–5 ratings. It does not generate doses for pregnancy, lactation, or patients under 18.
 
 ## Checks a later implementation must pass
 
@@ -167,7 +183,9 @@ Use synthetic records in tests. Do not present those fixtures as candidate drugs
 
 - No Orange Book row for an ingredient leaves `patent_free_*` and `generic_*` as `unknown`.
 - An unexpired patent that both seats accept sets `patent_free_*` to `no`.
-- A registered trial with no posted results leaves `wh_efficacy_in_women` as `unknown`.
+- A registered trial with no posted results, and no open-access paper or Drug Trials Snapshot that reports women, leaves `wh_efficacy_in_women` as `unknown`.
+- A LactMed record may support the lactation half of `wh_reproductive_class` and may not set `wh_efficacy_in_women`.
+- A generic with no Drug Trials Snapshot stays eligible for review. The absence is not a negative sex finding.
 - A posted null result in women that the clinical seat accepts sets `wh_efficacy_in_women` to `no` even if the ReGen seat wants a hit.
 - A female signal with no trial-gap token, or with no `different_indication`, does not set `wh_unappreciated` to `yes`.
 - Disagreement after the revision round leaves the disputed gate `unknown`.
