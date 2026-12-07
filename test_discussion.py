@@ -89,5 +89,12 @@ class Discussion(unittest.TestCase):
         blocked=run_session(row_case, [make_record('orange_book', kind, fields, url)])
         self.assertEqual(blocked['row']['patent_free_a'], 'no')
         self.assertEqual(blocked['lead'], 'not a lead')
+        mixed={'results':[
+            {'products':[{'active_ingredients':[{'name':'BACITRACIN ZINC'}],'dosage_form':'OINTMENT','application_type':'A','marketing_status':'HUMAN PRESCRIPTION DRUG','application_number':'000003'}]},
+            {'products':[{'active_ingredients':[{'name':'HYDROCORTISONE'}],'dosage_form':'TABLET','application_type':'A','marketing_status':'HUMAN PRESCRIPTION DRUG','application_number':'000004'}]},
+        ]}
+        fields,kind,url=parse_orangebook(mixed,'HYDROCORTISONE')
+        self.assertEqual(fields['ingredient'],'HYDROCORTISONE')
+        self.assertEqual(parse_orangebook(mixed,'MESTRANOL'),None)
 
 if __name__=='__main__':unittest.main()

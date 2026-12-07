@@ -107,7 +107,8 @@ def _from_payload(source,query,payload):
     if not payload:return make_record(source,'absent',{'absent':1})
     parser=PARSERS.get(source)
     if parser:
-        parsed=parser(payload)
+        if source=='orange_book':parsed=parse_orangebook(payload,(query or {}).get('ingredient') or '')
+        else:parsed=parser(payload)
         if not parsed:return make_record(source,'absent',{'absent':1})
         fields,kind,url=parsed
         return make_record(source,kind,fields,url)
@@ -147,18 +148,27 @@ def parse_openfda_label(payload):
     if names:fields['ingredient']=names[0]
     return fields,'label',''
 
-def parse_orangebook(payload):
-    """One listed product. A missing patent array does not mean the drug is patent-free."""
+def _ingredient_matches(ingredient,wanted):
+    if not wanted:return 1
+    have=_stem(_norm(ingredient))
+    want=_stem(_norm(wanted))
+    if not have or not want:return 0
+    return 1 if have==want or have.startswith(want+' ') or want.startswith(have+' ') else 0
+
+def parse_orangebook(payload,wanted=''):
+    """One listed product for the queried ingredient. A missing patent array does not mean the drug is patent-free."""
     results=(payload or {}).get('results') or []
     chosen=None
     for item in results:
         for product in item.get('products') or []:
             names=[a.get('name') for a in product.get('active_ingredients') or [] if a.get('name')]
-            if len(names)==1 and 'PRESCRIPTION' in str(product.get('marketing_status') or ''):
+            if len(names)!=1:continue
+            if not _ingredient_matches(names[0],wanted):continue
+            if 'PRESCRIPTION' in str(product.get('marketing_status') or ''):
                 chosen=(item, product, names[0])
                 break
         if chosen:break
-    if not chosen and results:
+    if not chosen and results and not wanted:
         item=results[0]
         product=(item.get('products') or [{}])[0]
         names=[a.get('name') for a in product.get('active_ingredients') or [] if a.get('name')]

@@ -112,6 +112,8 @@ Component ratings stay on the row when a both-sex failure clears `regen_score` f
 
 ## Disease triage, before a pair is scored
 
+`python prioritize.py` builds that queue from the published DRACO top-three table. A condition is included when its name denotes a female population, or when the name maps to a named ReGen priority other than the broad cancer bucket. Female-organ cancers stay in the queue through the female-population name. Other cancers remain on the ordinary ingest queue. The published score orders which pair is read next. Pregnancy-specific conditions are left off, because this screen does not generate pregnancy regimens. `python prioritize.py --check N` retrieves public records for the first N rows. An empty lookup stays unknown, and the score still does not fill a gate.
+
 When a condition is added to the ReGen target list, record `proposed_sex` and leave `wh_burden` as `unknown` until a female-burden source is attached. Do not copy a total-population cost figure into the female-burden cell. For a named priority such as dementia, cardiovascular disease, depression, or osteoarthritis, cite a current female-specific source. Acceptable source types are the ones the challenge already names for the cost bar: peer-reviewed economic or epidemiologic studies, and reports from NIH, CDC, AHRQ, or comparable organizations.
 
 A male-specific indication uses `proposed_sex=men`. The women's health lens then stands down instead of assigning a penalty.
