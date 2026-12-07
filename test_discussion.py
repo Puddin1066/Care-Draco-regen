@@ -1,7 +1,7 @@
 """Saved text turns and mocked HTTP. No live model and no live API."""
 import json,unittest
-from discussion import PromptSeat,http_transport,live_url,render_discussion,script_from
-from exchange import Broker,FactSeat,run_session
+from discussion import PromptSeat,http_transport,live_url,narrate,render_discussion,script_from
+from exchange import Broker,FactSeat,make_record,parse_orangebook,run_session
 from test_exchange import bundle,case
 
 def speak(row_case,records,aside=''):
@@ -63,5 +63,31 @@ class Discussion(unittest.TestCase):
         session=run_session(case(),broker.records)
         self.assertEqual(session['row']['wh_efficacy_in_women'],'unknown')
         self.assertEqual(session['row']['wh_safety_in_women'],'unknown')
+        self.assertIn('orangebook.json', live_url('orange_book', {'ingredient':'METFORMIN HYDROCHLORIDE'}))
+
+    def test_live_shape_explains_why_no_lead_closed(self):
+        """Parser fixtures shaped like public API payloads. Not a live call."""
+        listed={'results':[{'products':[{'active_ingredients':[{'name':'METFORMIN HYDROCHLORIDE'}],'dosage_form':'TABLET','application_type':'A','marketing_status':'HUMAN PRESCRIPTION DRUG','application_number':'000001'}]}]}
+        fields,kind,url=parse_orangebook(listed)
+        self.assertNotIn('patent_unexpired', fields)
+        book=make_record('orange_book', kind, fields, url)
+        trial=make_record('clinicaltrials','trial',{'nct_id':'NCT03792984','overall_status':'COMPLETED','sex_eligibility':'FEMALE','results_posted':0},'https://clinicaltrials.gov/study/NCT03792984')
+        paper=make_record('europepmc','paper',{'pmid':'43081289','title':'Impact of metformin in women.','abstract':'A study abstract.'},'https://europepmc.org/article/MED/43081289')
+        row_case=case(drug_a='metformin', drug_b='lisinopril', disease='polycystic ovary syndrome', case_id='live-shape')
+        text=narrate(row_case, [book, trial, paper])
+        self.assertIn('NCT03792984', text)
+        self.assertIn('female efficacy stays unknown', text)
+        self.assertIn('43081289', text)
+        self.assertIn('no patent array', text)
+        session=run_session(row_case, [book, trial, paper])
+        self.assertEqual(session['row']['patent_free_a'], 'unknown')
+        self.assertEqual(session['row']['wh_efficacy_in_women'], 'unknown')
+        self.assertNotEqual(session['lead'], 'discussion-complete lead')
+        guarded={'results':[{'patents':[{'expiration_date':'20990101'}],'products':[{'active_ingredients':[{'name':'METFORMIN HYDROCHLORIDE'}],'dosage_form':'TABLET','application_type':'N','marketing_status':'HUMAN PRESCRIPTION DRUG','application_number':'000002'}]}]}
+        fields,kind,url=parse_orangebook(guarded)
+        self.assertEqual(fields['patent_unexpired'], 1)
+        blocked=run_session(row_case, [make_record('orange_book', kind, fields, url)])
+        self.assertEqual(blocked['row']['patent_free_a'], 'no')
+        self.assertEqual(blocked['lead'], 'not a lead')
 
 if __name__=='__main__':unittest.main()

@@ -31,7 +31,7 @@ Three source families are in scope. Each case stores the snapshot date and a con
 
 Public Orange Book data files (products, patent, exclusivity), from the FDA Orange Book data-files page: https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files
 
-Use them for active ingredient, dosage form, application listing, patent numbers, patent expiration, exclusivity codes, and exclusivity expiration. Match ingredients with salt and synonym normalization. A missing row is `unknown`. It is not evidence that the drug is patent-free, generic, or free of exclusivity. The Orange Book does not establish clinical efficacy.
+Use them for active ingredient, dosage form, application listing, patent numbers, patent expiration, exclusivity codes, and exclusivity expiration. Match ingredients with salt and synonym normalization. A missing row is `unknown`. It is not evidence that the drug is patent-free, generic, or free of exclusivity. A row whose patent array is absent is also `unknown` on that gate. The openFDA Orange Book API is an allowed live call for product, patent, and exclusivity rows. The Orange Book does not establish clinical efficacy.
 
 ### Clinical trial registry
 

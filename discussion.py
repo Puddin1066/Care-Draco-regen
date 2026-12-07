@@ -32,6 +32,8 @@ def live_url(source,query):
         return 'https://api.fda.gov/drug/label.json?'+urlencode({'search':query.get('search') or '','limit':'1'})
     if source=='europepmc':
         return 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+urlencode({'query':query.get('query') or '','format':'json','pageSize':'5'})
+    if source=='orange_book':
+        return 'https://api.fda.gov/drug/orangebook.json?'+urlencode({'search':'products.active_ingredients.name:"%s"'%(query.get('ingredient') or ''),'limit':'5'})
     raise ValueError('source is not an open call')
 
 def http_transport(opener):
@@ -186,6 +188,48 @@ class PromptSeat:
         return list(self._dropped)
 
 QUIET={'safety_acceptable','wh_reproductive_note','wh_contraception_ddi','generic_a','generic_b'}
+
+def narrate(case, records):
+    """Say what the public records contain, including the gates that stay unknown."""
+    from criteria_card import on_priority_list
+    lines=['Clinical and sciences:']
+    trials=[r for r in records if r.get('kind')=='trial']
+    papers=[r for r in records if r.get('kind')=='paper']
+    labels=[r for r in records if r.get('kind')=='label']
+    if not trials:
+        lines.append('No ClinicalTrials.gov study was retrieved. Female efficacy stays unknown.')
+    for rec in trials:
+        fields=rec['fields']
+        lines.append('Retrieved %s, status %s, sex eligibility %s, results posted %s. %s This registry record has no outcome in women, so female efficacy stays unknown.'%(
+            fields.get('nct_id') or rec['id'], fields.get('overall_status') or 'unspecified', fields.get('sex_eligibility') or 'unspecified',
+            fields.get('results_posted'), rec.get('url') or ''))
+    if not papers:
+        lines.append('No open-access paper was retrieved.')
+    for rec in papers:
+        fields=rec['fields']
+        title=str(fields.get('title') or '').strip()
+        lines.append('Retrieved Europe PMC %s. %s %s The paper record has no outcome field, so it does not set female efficacy.'%(
+            fields.get('pmid') or rec['id'], title, rec.get('url') or ''))
+    if not labels:
+        lines.append('No label was retrieved. Safety stays unknown.')
+    else:
+        named=', '.join(str(r['fields'].get('ingredient') or 'unspecified ingredient') for r in labels)
+        lines.append('Retrieved %d label(s): %s. Warning text is stored. None of these records classifies pregnancy, female safety for a proposed use, or an interaction between the two drugs. Safety, reproduction, and regimen fit stay unknown.'%(len(labels), named))
+    lines.append('')
+    lines.append('ReGen identification:')
+    books=[r for r in records if r.get('kind')=='orange_book']
+    if not books:
+        lines.append('No Orange Book row was retrieved. A missing row is not evidence that either drug is generic or patent-free. Those gates stay unknown.')
+    for rec in books:
+        fields=rec['fields']
+        patent='an unexpired patent is listed' if fields.get('patent_unexpired')==1 else 'no patent array was on the row' if 'patent_unexpired' not in fields else 'the listed patent dates are not after today'
+        lines.append('Orange Book lists %s, application type %s, dosage form %s. %s. %s'%(
+            fields.get('ingredient'), fields.get('application_type') or 'unspecified', fields.get('dosage_form') or 'unspecified', patent, rec.get('url') or ''))
+    if on_priority_list(case.get('disease')):
+        lines.append('The condition is on the named priority list, so the cost gate can close. No female-specific burden figure was retrieved, so female burden stays unknown.')
+    else:
+        lines.append('No female burden figure and no total-population expenditure were retrieved, and the condition is not on the named priority list. Both burden gates stay unknown.')
+    return '\n'.join(lines)
 
 def render_discussion(session):
     """Readable two-seat conversation and the shortlist line for one case."""

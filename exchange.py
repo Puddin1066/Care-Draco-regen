@@ -65,9 +65,19 @@ def _ids(rows):
 def _by_kind(records,kind):
     return [r for r in records if r.get('kind')==kind]
 
+def _stem(name):
+    salts=(' hydrochloride',' hcl',' sodium',' calcium',' phosphate',' sulfate',' maleate',' tartrate')
+    for salt in salts:
+        if name.endswith(salt):name=name[:-len(salt)]
+    return name.strip()
+
 def _for_drug(rows,drug):
-    name=_norm(drug)
-    return [r for r in rows if _norm(r['fields'].get('ingredient'))==name]
+    want=_stem(_norm(drug))
+    found=[]
+    for r in rows:
+        have=_stem(_norm(r['fields'].get('ingredient')))
+        if have and (have==want or have.startswith(want+' ')):found.append(r)
+    return found
 
 class Broker:
     """Allowlisted lookups. An empty payload is an absent record, not a negative finding."""
@@ -127,12 +137,52 @@ def parse_openfda_label(payload):
     item=results[0]
     warnings=item.get('warnings') or item.get('warnings_and_cautions') or ''
     interactions=item.get('drug_interactions') or ''
-    return {
+    names=((item.get('openfda') or {}).get('generic_name')) or []
+    fields={
         'safety_text':1 if warnings else 0,
         'interaction_section':1 if interactions else 0,
         'warnings':warnings if isinstance(warnings,str) else ' '.join(warnings),
         'interactions':interactions if isinstance(interactions,str) else ' '.join(interactions),
-    },'label',''
+    }
+    if names:fields['ingredient']=names[0]
+    return fields,'label',''
+
+def parse_orangebook(payload):
+    """One listed product. A missing patent array does not mean the drug is patent-free."""
+    results=(payload or {}).get('results') or []
+    chosen=None
+    for item in results:
+        for product in item.get('products') or []:
+            names=[a.get('name') for a in product.get('active_ingredients') or [] if a.get('name')]
+            if len(names)==1 and 'PRESCRIPTION' in str(product.get('marketing_status') or ''):
+                chosen=(item, product, names[0])
+                break
+        if chosen:break
+    if not chosen and results:
+        item=results[0]
+        product=(item.get('products') or [{}])[0]
+        names=[a.get('name') for a in product.get('active_ingredients') or [] if a.get('name')]
+        chosen=(item, product, names[0] if names else '')
+    if not chosen or not chosen[2]:return None
+    item, product, ingredient=chosen
+    fields={'ingredient':ingredient,'listed':1,'dosage_form':product.get('dosage_form') or '','application_type':product.get('application_type') or ''}
+    patents=item.get('patents')
+    if patents is None:patents=product.get('patents')
+    exclusivity=item.get('exclusivity')
+    if exclusivity is None:exclusivity=product.get('exclusivity')
+    if patents is not None:fields['patent_unexpired']=_unexpired(patents)
+    if exclusivity is not None:fields['exclusivity_unexpired']=_unexpired(exclusivity)
+    number=product.get('application_number') or ''
+    url=('https://api.fda.gov/drug/orangebook.json?search=products.application_number:%s&limit=1'%number) if number else ''
+    return fields,'orange_book',url
+
+def _unexpired(entries):
+    from datetime import date
+    today=date.today().strftime('%Y%m%d')
+    for entry in entries or []:
+        raw=''.join(ch for ch in str(entry.get('expiration_date') or '') if ch.isdigit())
+        if len(raw)>=8 and raw[:8]>today:return 1
+    return 0
 
 def parse_europepmc(payload):
     """Open-access citation only. The abstract is not scored as efficacy."""
@@ -147,7 +197,7 @@ def parse_europepmc(payload):
         },'paper',('https://europepmc.org/article/MED/'+pmid) if pmid else ''
     return None
 
-PARSERS={'clinicaltrials':parse_clinicaltrials,'openfda_label':parse_openfda_label,'europepmc':parse_europepmc}
+PARSERS={'clinicaltrials':parse_clinicaltrials,'openfda_label':parse_openfda_label,'europepmc':parse_europepmc,'orange_book':parse_orangebook}
 
 def _orange(records,drug,suffix):
     rows=_for_drug(_by_kind(records,'orange_book'),drug)
