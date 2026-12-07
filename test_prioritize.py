@@ -107,3 +107,24 @@ class ModelScores(unittest.TestCase):
         self.assertEqual(rows[0]['madrigal_score'],'0.15')
         self.assertEqual(rows[0]['encore_score'],'0.08')
         self.assertIn('TxGNN 0.42 / unknown',format_queue(rows,0,1))
+
+    def test_madrigal_decoder_score_is_the_symmetric_bilinear(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest('torch is not installed in this environment')
+        from madrigal_scores import pair_scores,symmetric_weight,write_scores
+        import tempfile
+        original=torch.tensor([[[1.,2.],[3.,4.]]])
+        weight=symmetric_weight(original)
+        self.assertEqual(float(weight[0,0,1]),float(weight[0,1,0]))
+        z1=torch.tensor([1.,0.])
+        z2=torch.tensor([0.,1.])
+        self.assertEqual(float(pair_scores(z1,z2,weight)[0]),2.0)
+        embeddings=torch.stack([z1,z2])
+        with tempfile.TemporaryDirectory() as folder:
+            path=folder+'/scores.csv'
+            written=write_scores([('Alpha','Beta'),('Alpha','Missing')],{'alpha':0,'beta':1},embeddings,weight,['outcome one'],path)
+            self.assertEqual(written,1)
+            with open(path,encoding='utf-8') as handle:
+                self.assertIn('2.0000 raw max (outcome one)',handle.read())

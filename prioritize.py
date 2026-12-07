@@ -12,6 +12,7 @@ from model_scores import ENCORE_PAGE,attach_model_scores,read_score_table,score_
 from rank import annotate
 
 TABLE=Path('upstream/final_result_tables_mapping/top_3_triplets_per_condition_w_names.csv')
+MADRIGAL_TABLE=Path('upstream/madrigal_scores.csv')
 TABLE_URL='https://raw.githubusercontent.com/jke20/DRACO-DRug-combinAtion-for-COnditions/main/final_result_tables_mapping/top_3_triplets_per_condition_w_names.csv'
 FEMALE_STEMS=(
     'endometriosis','polycystic ovary','breast','ovarian','uterine','uterus','endometr',
@@ -199,7 +200,8 @@ def format_queue(rows,checked,unmet=0):
         lines=[
             'ReGen unmet-condition combination queue. The published DRACO score decides which pair is read next. It is not efficacy, safety, or award likelihood.',
             'TxGNN is a separate drug-disease score for drug A, then drug B. Encore and Madrigal are separate pair scores. A blank published score stays unknown.',
-            'Project Encore has no public score release (%s). Madrigal\'s full pair-rank file is a Dataverse download and is not inferred here.'%ENCORE_PAGE,
+            'TxGNN cells stay unknown. Dataverse 10.7910/DVN/IXA7BM publishes the knowledge graph and no prediction-score file, and txgnn.org returned no record on this lookup.',
+            'Project Encore has no public score release (%s). A loaded Madrigal value is the highest raw DrugBank-outcome decoder score from the published checkpoint. It is not a normalized rank and it is not efficacy. A drug missing from that embedding stays unknown.'%ENCORE_PAGE,
             'Pregnancy-specific conditions are left off this queue. %s rows. Public records retrieved for %s.'%(len(rows),checked),
             '',
         ]
@@ -239,7 +241,9 @@ def main():
     if path==TABLE:ensure_table(path)
     predictions=read_predictions(path)
     queue=build_unmet(predictions) if args.unmet else build_queue(predictions)
-    table=read_score_table(args.scores) if args.scores else None
+    score_path=args.scores
+    if not score_path and MADRIGAL_TABLE.exists():score_path=str(MADRIGAL_TABLE)
+    table=read_score_table(score_path) if score_path else None
     attach_model_scores(queue,table)
     checked=0
     if args.check>0:
