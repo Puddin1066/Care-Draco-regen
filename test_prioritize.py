@@ -1,6 +1,7 @@
 """Queue selection from synthetic prediction rows. No live API and no candidate drugs."""
 import unittest
-from prioritize import build_queue,check_head,classify,format_queue
+from model_scores import attach_model_scores,score_line
+from prioritize import build_queue,build_unmet,check_head,classify,format_queue,regen_priority
 
 def prediction(disease,drug_a,drug_b,score,condition='C1'):
     return {
@@ -77,3 +78,32 @@ class Queue(unittest.TestCase):
         self.assertIn('female efficacy stays unknown',text)
         self.assertIn('orange_book: no record returned',text)
         self.assertEqual(rows[0]['wh_efficacy_in_women'],'unknown')
+
+class ModelScores(unittest.TestCase):
+    def test_unmet_queue_keeps_named_priorities_and_cancer(self):
+        self.assertEqual(regen_priority('diabetes mellitus'),'diabetes')
+        self.assertEqual(regen_priority('renal cell carcinoma'),'cancer and cancer related conditions')
+        self.assertIsNone(regen_priority('adrenal gland diseases'))
+        self.assertIsNone(regen_priority('pregnancy complications'))
+        rows=build_unmet([
+            prediction('endometriosis','Fixture One','Fixture Two','0.40','C2'),
+            prediction('renal cell carcinoma','Fixture Three','Fixture Four','0.70','C3'),
+            prediction('diabetes mellitus','Fixture Five','Fixture Six','0.50','C4'),
+        ])
+        self.assertEqual([r['disease'] for r in rows],['renal cell carcinoma','diabetes mellitus'])
+
+    def test_model_scores_stay_blank_until_a_matching_row_is_loaded(self):
+        rows=build_unmet([prediction('diabetes mellitus','Fixture Five','Fixture Six','0.50','C4')])
+        attach_model_scores(rows)
+        self.assertEqual(score_line(rows[0]),'TxGNN unknown / unknown. Encore unknown. Madrigal unknown.')
+        attach_model_scores(rows,[
+            {'model':'txgnn','drug':'fixture five','disease':'diabetes mellitus','drug_b':'','score':'0.42'},
+            {'model':'txgnn','drug':'fixture five','disease':'other disease','drug_b':'','score':'0.99'},
+            {'model':'madrigal','drug':'fixture six','drug_b':'fixture five','disease':'','score':'0.15'},
+            {'model':'encore','drug':'fixture five','drug_b':'fixture six','disease':'diabetes mellitus','score':'0.08'},
+        ])
+        self.assertEqual(rows[0]['txgnn_a'],'0.42')
+        self.assertEqual(rows[0]['txgnn_b'],'')
+        self.assertEqual(rows[0]['madrigal_score'],'0.15')
+        self.assertEqual(rows[0]['encore_score'],'0.08')
+        self.assertIn('TxGNN 0.42 / unknown',format_queue(rows,0,1))

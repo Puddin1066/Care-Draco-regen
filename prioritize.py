@@ -8,6 +8,7 @@ public records for the first N rows. Research prioritization only.
 import argparse,urllib.request
 from pathlib import Path
 from ingest import read_predictions
+from model_scores import ENCORE_PAGE,attach_model_scores,read_score_table,score_line
 from rank import annotate
 
 TABLE=Path('upstream/final_result_tables_mapping/top_3_triplets_per_condition_w_names.csv')
@@ -21,6 +22,7 @@ PREGNANCY_STEMS=(
     'abortion','hyperstimulation',
 )
 NOT_A_DRUG=('ethanol','alcohol','placebo','oxygen','water')
+CANCER_STEMS=('cancer','carcinoma','neoplasm','leukemia','lymphoma','melanoma','sarcoma','myeloma')
 PRIORITY=(
     (('alzheimer','dementia'),'alzheimers disease and related dementias'),
     (('heart failure','coronary','hypertension','myocardial','arteriosclerosis','atherosclerosis'),'common cardiovascular diseases'),
@@ -55,6 +57,35 @@ def classify(disease):
 
 def _blocked(name):
     return _norm(name) in NOT_A_DRUG
+
+def regen_priority(disease):
+    """Named ReGen priority for a condition, or None. Pregnancy-specific names stay off."""
+    name=_norm(disease)
+    if any(stem in name for stem in PREGNANCY_STEMS):return None
+    if any(stem in name for stem in CANCER_STEMS):return 'cancer and cancer related conditions'
+    for stems,label in PRIORITY:
+        if any(stem in name for stem in stems):return label
+    return None
+
+def _population(disease):
+    name=_norm(disease)
+    female=any(stem in name for stem in FEMALE_STEMS)
+    if female and 'cervical' in name and 'migraine' in name:female=0
+    return 'women' if female else 'both'
+
+def build_unmet(predictions):
+    """Highest published DRACO pair for each ReGen unmet condition. Scores from other models are attached later."""
+    chosen={}
+    for row in predictions:
+        if _blocked(row.get('drug_a')) or _blocked(row.get('drug_b')):continue
+        label=regen_priority(row.get('disease'))
+        if not label:continue
+        item=dict(row,proposed_sex=_population(row.get('disease')),queue_reason=label,wh_adults_only='yes')
+        key=(item['disease'].strip().casefold(),*sorted([item['drug_a'].strip().casefold(),item['drug_b'].strip().casefold()]))
+        if key not in chosen or float(item['draco_score'])>float(chosen[key]['draco_score']):chosen[key]=item
+    out=list(chosen.values())
+    out.sort(key=queue_sort_key,reverse=1)
+    return out
 
 def build_queue(predictions):
     chosen={}
@@ -163,17 +194,28 @@ def check_head(queue,count,transport):
     queue.sort(key=queue_sort_key,reverse=1)
     return checked
 
-def format_queue(rows,checked):
-    lines=[
-        'Women\'s-health review queue. The published DRACO score decides which pair is read next. It is not efficacy, safety, or award likelihood.',
-        'A discussion-complete lead still needs a cited female signal, a cited trial gap, and a different labeled indication.',
-        'Pregnancy-specific conditions are left off this queue. %s rows. Public records retrieved for %s.'%(len(rows),checked),
-        '',
-    ]
+def format_queue(rows,checked,unmet=0):
+    if unmet:
+        lines=[
+            'ReGen unmet-condition combination queue. The published DRACO score decides which pair is read next. It is not efficacy, safety, or award likelihood.',
+            'TxGNN is a separate drug-disease score for drug A, then drug B. Encore and Madrigal are separate pair scores. A blank published score stays unknown.',
+            'Project Encore has no public score release (%s). Madrigal\'s full pair-rank file is a Dataverse download and is not inferred here.'%ENCORE_PAGE,
+            'Pregnancy-specific conditions are left off this queue. %s rows. Public records retrieved for %s.'%(len(rows),checked),
+            '',
+        ]
+    else:
+        lines=[
+            'Women\'s-health review queue. The published DRACO score decides which pair is read next. It is not efficacy, safety, or award likelihood.',
+            'TxGNN, Encore, and Madrigal stay in their own columns. A blank published score stays unknown. None of them is a women\'s-health hit.',
+            'A discussion-complete lead still needs a cited female signal, a cited trial gap, and a different labeled indication.',
+            'Pregnancy-specific conditions are left off this queue. %s rows. Public records retrieved for %s.'%(len(rows),checked),
+            '',
+        ]
     for index,row in enumerate(rows,1):
         note=row.get('open_reason') or 'Not checked against public records. Status stays review.'
         lines.append('%s. %s + %s for %s'%(index,row['drug_a'],row['drug_b'],row['disease']))
         lines.append('   DRACO %s. Population %s. Women\'s-health status %s. Included because %s.'%(row['draco_score'],row['proposed_sex'],row.get('wh_status') or 'review',row['queue_reason']))
+        lines.append('   %s'%score_line(row))
         lines.append('   %s'%note)
         for cite in row.get('citations') or []:
             lines.append('   %s'%cite)
@@ -190,10 +232,15 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--input',default=str(TABLE))
     p.add_argument('--check',type=int,default=0)
+    p.add_argument('--scores',default='')
+    p.add_argument('--unmet',action='store_const',const=1,default=0)
     args=p.parse_args()
     path=Path(args.input)
     if path==TABLE:ensure_table(path)
-    queue=build_queue(read_predictions(path))
+    predictions=read_predictions(path)
+    queue=build_unmet(predictions) if args.unmet else build_queue(predictions)
+    table=read_score_table(args.scores) if args.scores else None
+    attach_model_scores(queue,table)
     checked=0
     if args.check>0:
         from discussion import http_transport
@@ -215,6 +262,6 @@ def main():
             row['wh_priority']=wh_priority
             row['regen_score']=score
             row['open_reason']='Not checked against public records. Women\'s-health status %s.'%wh_status
-    print(format_queue(queue,checked))
+    print(format_queue(queue,checked,args.unmet))
 
 if __name__=='__main__':main()
