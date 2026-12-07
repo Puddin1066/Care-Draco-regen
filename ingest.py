@@ -4,13 +4,14 @@ No inference of generic status, efficacy or safety from a model score.
 import argparse,csv
 from pathlib import Path
 from rank import GATES,WEIGHTS
+from womens_health import WH_INPUT_COLUMNS,blank_annotation
 def main():
  p=argparse.ArgumentParser()
  p.add_argument('--input',default='upstream/final_result_tables_mapping/top_3_triplets_per_condition_w_names.csv')
  p.add_argument('--out',default='evidence.csv')
  a=p.parse_args()
  required={'condition_id','condition_name','drug1_id','drug1_name','drug2_id','drug2_name','scores'}
- fields=['condition_id','disease','drug_a_id','drug_a','drug_b_id','drug_b','source','draco_score','evidence_urls',*GATES,*WEIGHTS]
+ fields=['condition_id','disease','drug_a_id','drug_a','drug_b_id','drug_b','source','draco_score','evidence_urls',*GATES,*WEIGHTS,*WH_INPUT_COLUMNS]
  rows={}
  with open(a.input,newline='',encoding='utf-8-sig') as f:
   rd=csv.DictReader(f)
@@ -18,7 +19,7 @@ def main():
   for x in rd:
    if x['drug1_id']==x['drug2_id']:continue
    key=(x['condition_id'],*sorted([x['drug1_id'],x['drug2_id']]))
-   row=dict(condition_id=x['condition_id'],disease=x['condition_name'],drug_a_id=x['drug1_id'],drug_a=x['drug1_name'],drug_b_id=x['drug2_id'],drug_b=x['drug2_name'],source=Path(a.input).name,draco_score=x['scores'],evidence_urls='',**dict.fromkeys(GATES,'unknown'),**dict.fromkeys(WEIGHTS,''))
+   row=dict(condition_id=x['condition_id'],disease=x['condition_name'],drug_a_id=x['drug1_id'],drug_a=x['drug1_name'],drug_b_id=x['drug2_id'],drug_b=x['drug2_name'],source=Path(a.input).name,draco_score=x['scores'],evidence_urls='',**dict.fromkeys(GATES,'unknown'),**dict.fromkeys(WEIGHTS,''),**blank_annotation())
    if key not in rows or float(row['draco_score'])>float(rows[key]['draco_score']):rows[key]=row
  with open(a.out,'w',newline='',encoding='utf-8') as f:
   w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows.values())
