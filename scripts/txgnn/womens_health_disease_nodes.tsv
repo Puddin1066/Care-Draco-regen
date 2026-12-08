@@ -1,0 +1,743 @@
+node_index	node_id	node_type	node_name	node_source
+27165	8019	disease	mullerian aplasia and hyperandrogenism	MONDO
+27661	11309	disease	familial gestational hyperthyroidism	MONDO
+27756	8353	disease	pruritic urticarial papules and plaques of pregnancy	MONDO
+27957	32746_32747_9273_13671	disease	hydatidiform mole, recurrent	MONDO_grouped
+28202	54850_13689_20857_10349_32590_54666_24463	disease	ovarian dysgenesis	MONDO_grouped
+28216	8636_23005	disease	double uterus-hemivagina-renal agenesis	MONDO_grouped
+28240	12933_11450_13253_13669	disease	breast-ovarian cancer, familial, susceptibility to	MONDO_grouped
+28272	7096	disease	amenorrhea-galactorrhea syndrome	MONDO
+28340	12689_12861_10350_30870_44777_54862_14322_44317_13065_14844_10706_10373_32881_44776_30939_14843_14321_12169_30985	disease	premature ovarian failure	MONDO_grouped
+28347	16419	disease	hereditary breast carcinoma	MONDO
+28440	8669	disease	vulvovaginitis, allergic seminal	MONDO
+28572	13729_13728_13727_144	disease	pregnancy loss, recurrent, susceptibility to	MONDO_grouped
+28623	9961	disease	renal and mullerian duct hypoplasia	MONDO
+28684	8986	disease	circumvallate placenta syndrome	MONDO
+28719	8635	disease	uterine anomalies	MONDO
+28927	2697	disease	ovarian gonadoblastoma (disease)	MONDO
+29057	14342	disease	female infertility due to zona pellucida defect	MONDO
+29061	10888	disease	endometriosis of uterus	MONDO
+29275	6277_11705	disease	lymphangioleiomyomatosis	MONDO_grouped
+29374	7430	disease	dens evaginatus	MONDO
+29432	9333	disease	mullerian derivatives-lymphangiectasia-polydactyly syndrome	MONDO
+29485	7237	disease	familial juvenile hypertrophy of the breast	MONDO
+29593	8167	disease	dermoid cyst of ovary	MONDO
+29597	7887	disease	leiomyoma of vulva and esophagus	MONDO
+29924	11972	disease	ovarian hyperstimulation syndrome	MONDO
+30043	7541	disease	endometriosis, susceptibility to, 1	MONDO
+30112	14387	disease	leukoencephalopathy, progressive, with ovarian failure	MONDO
+30503	8411	disease	ulnar-mammary syndrome	MONDO
+30504	14520	disease	46,XX ovarian dysgenesis-short stature syndrome	MONDO
+30714	13995_7829	disease	cholestasis, intrahepatic, of pregnancy	MONDO_grouped
+30756	8487	disease	polycystic ovary syndrome	MONDO
+30770	14450	disease	breasts and/or nipples, aplasia or hypoplasia of, 2	MONDO
+30786	13817_12266_12264_12265	disease	preeclampsia/eclampsia	MONDO_grouped
+30827	11962	disease	endometrial cancer	MONDO
+31042	8168	disease	ovarian fibroma (disease)	MONDO
+31107	2974	disease	cervical cancer	MONDO
+31471	11334	disease	limb-mammary syndrome	MONDO
+31477	8170	disease	ovarian cancer	MONDO
+31596	7886	disease	uterine corpus leiomyoma	MONDO
+31830	9857	disease	persistent Mullerian duct syndrome	MONDO
+31835	7795	disease	mullerian duct anomalies-limb anomalies syndrome	MONDO
+31862	12387	disease	osteosclerosis-ichthyosis-premature ovarian failure syndrome	MONDO
+31890	13368	disease	mammary-digital-nail syndrome	MONDO
+32161	14249	disease	multiple fibroadenoma of the breast	MONDO
+32315	19370	disease	vulvovaginal gingival syndrome	MONDO
+32360	17200	disease	polycystic ovaries-urethral sphincter dysfunction syndrome	MONDO
+32511	20550	disease	gestational choriocarcinoma	MONDO
+32513	6248_20549_16785	disease	hydatidiform mole	MONDO_grouped
+32514	20552	disease	placental site trophoblastic tumor	MONDO
+32617	3582	disease	hereditary breast ovarian cancer syndrome	MONDO
+32829	19499	disease	Turner syndrome	MONDO
+32956	20472	disease	Turner syndrome due to structural X chromosome anomalies	MONDO
+33050	17802	disease	ovarian fibrothecoma	MONDO
+33231	5919	disease	placental insufficiency	MONDO
+33274	17379	disease	polyneuropathy-intellectual disability-acromicria-premature menopause syndrome	MONDO
+33512	5081	disease	preeclampsia	MONDO
+33560	3282	disease	ovarian cyst (disease)	MONDO
+33574	1836	disease	amenorrhea (disease)	MONDO
+33660	15848	disease	septate vagina	MONDO
+33680	5133	disease	endometriosis (disease)	MONDO
+35554	3619_1173	disease	salpingitis	MONDO_grouped
+35639	24575	disease	pregnancy disorder	MONDO
+35683	2654	disease	uterine disease	MONDO
+35726	2481	disease	ovarian neuroendocrine neoplasm	MONDO
+35731	21144	disease	ovarian clear cell tumor	MONDO
+35732	18364	disease	malignant epithelial tumor of ovary	MONDO
+35737	4988	disease	breast adenocarcinoma	MONDO
+35738	2447	disease	endometrial carcinoma (disease)	MONDO
+35739	6003	disease	uterine corpus cancer	MONDO
+35740	4259	disease	endocervical carcinoma	MONDO
+35741	5153	disease	cervical adenocarcinoma	MONDO
+35770	6116	disease	breast carcinoma by gene expression profile	MONDO
+35771	21100	disease	breast neoplasm	MONDO
+35776	643_21049_2198	disease	vulvar neoplasm	MONDO_grouped
+35784	21353	disease	tumor of uterus	MONDO
+35791	21230_632_42487	disease	uterine cervix neoplasm	MONDO_grouped
+35792	21068	disease	ovarian neoplasm	MONDO
+35793	21050	disease	vaginal neoplasm	MONDO
+35835	2657	disease	breast disease	MONDO
+35837	2256	disease	cervix disease	MONDO
+35838	4701	disease	uterine polyp	MONDO
+35891	931	disease	endometrial disease	MONDO
+35941	620	disease	breast benign neoplasm	MONDO
+35975	1011	disease	breast cyst	MONDO
+36006	2172	disease	otosalpingitis	MONDO
+36013	1081	disease	acute cervicitis	MONDO
+36014	21157	disease	gonococcal cervicitis	MONDO
+36015	2345	disease	cervicitis (disease)	MONDO
+36032	45019	disease	lactation disease	MONDO
+36036	1351	disease	uterine adnexa cancer	MONDO
+36038	45043	disease	disease of uterine broad ligament	MONDO
+36043	5387_19852_19851	disease	primary ovarian failure	MONDO_grouped
+36044	1889	disease	ovarian dysfunction	MONDO
+36068	6877	disease	oophoritis	MONDO
+36082	4751	disease	disease of orbital part of eye adnexa	MONDO
+36127	2156	disease	fallopian tube disease	MONDO
+36151	1571	disease	gynecomastia	MONDO
+36168	2715	disease	uterine cancer	MONDO
+36196	1528	disease	vulva cancer	MONDO
+36199	2234	disease	vaginitis (disease)	MONDO
+36228	3617	disease	chronic salpingitis	MONDO
+36256	647	disease	benign vaginal neoplasm	MONDO
+36270	2187	disease	vulvar disease	MONDO
+36280	1100	disease	hypertrophy of breast	MONDO
+36294	5215	disease	vulvar carcinoma	MONDO
+36332	1704	disease	vaginal glandular neoplasm	MONDO
+36357	6849	disease	mastitis	MONDO
+36368	45048	disease	toxemia of pregnancy	MONDO
+36383	1806	disease	vaginal squamous tumor	MONDO
+36387	4526	disease	mixed endometrial stromal and smooth muscle tumor	MONDO
+36408	462	disease	eye adnexa disease	MONDO
+36424	5558	disease	ovarian disease	MONDO
+36479	2030	disease	chronic cervicitis	MONDO
+36486	21046	disease	breast fibroepithelial neoplasm	MONDO
+36487	2488	disease	intraductal breast neoplasm	MONDO
+36490	2483	disease	breast myoepithelial tumor	MONDO
+36495	5918	disease	placenta praevia	MONDO
+36523	1402	disease	vaginal cancer	MONDO
+36528	16094	disease	vaginal germ cell malignant tumor	MONDO
+36533	21092_645	disease	fallopian tube neoplasm	MONDO_grouped
+36534	2158	disease	fallopian tube cancer	MONDO
+36542	21218	disease	placenta neoplasm	MONDO
+36552	21114	disease	Bartholin gland neoplasm	MONDO
+36553	2195	disease	vulvar squamous neoplasm	MONDO
+36561	24336	disease	vulvar adenocarcinoma	MONDO
+36568	1433	disease	vaginal disease	MONDO
+36618	2229	disease	ovarian epithelial tumor	MONDO
+36619	2056	disease	breast fibroadenoma	MONDO
+36620	3331	disease	ovarian monodermal teratoma	MONDO
+36632	21097_21099_4253	disease	intraductal breast papillomatosis	MONDO_grouped
+36662	5213	disease	uterine carcinoma	MONDO
+36665	5131	disease	cervical carcinoma	MONDO
+36690	4658	disease	breast carcinoma in situ	MONDO
+36691	7254	disease	breast cancer	MONDO
+36692	21047	disease	breast phyllodes tumor	MONDO
+36734	5183	disease	ovarian cystadenoma	MONDO
+36735	5219	disease	breast fibrocystic disease	MONDO
+36772	6256	disease	invasive breast carcinoma	MONDO
+36792	5601	disease	ovarian mucinous adenocarcinoma	MONDO
+36793	2702	disease	ovarian cystadenocarcinoma	MONDO
+36794	2752	disease	ovarian adenocarcinoma	MONDO
+36798	4953	disease	invasive ductal breast carcinoma	MONDO
+36815	2741	disease	uterine ligament adenocarcinoma	MONDO
+36816	2742	disease	cervical mucinous adenocarcinoma	MONDO
+36817	16275	disease	adenocarcinoma of cervix uteri	MONDO
+36818	3612	disease	uterine ligament cancer	MONDO
+36819	2746	disease	fallopian tube adenocarcinoma	MONDO
+36820	2745	disease	fallopian tube mucinous tumor	MONDO
+36821	6206	disease	fallopian tube carcinoma	MONDO
+36822	5461	disease	endometrium adenocarcinoma	MONDO
+36824	5140	disease	ovarian carcinoma	MONDO
+36828	24609	disease	vulvar squamous cell carcinoma	MONDO
+36830	6143	disease	cervical squamous cell carcinoma	MONDO
+36831	16285	disease	papillary carcinoma of the cervix uteri	MONDO
+36835	2770	disease	vaginal discharge	MONDO
+36864	2829	disease	bartholin gland carcinoma	MONDO
+36876	2225	disease	ovarian sarcoma	MONDO
+36877	2490	disease	breast sarcoma	MONDO
+36887	16277	disease	malignant mixed epithelial and mesenchymal tumor of cervix uteri	MONDO
+36888	6485	disease	uterine carcinosarcoma	MONDO
+36889	2879	disease	uterine body mixed cancer	MONDO
+36890	16255	disease	uterine corpus mixed epithelial and mesenchymal neoplasm	MONDO
+36901	2370	disease	ovarian Brenner tumor	MONDO
+36902	5210	disease	uterine corpus sarcoma	MONDO
+36903	6745	disease	endometrioid stromal sarcoma	MONDO
+36916	24652	disease	embryonic cyst of fallopian tube	MONDO
+36921	2485	disease	breast neuroendocrine neoplasm	MONDO
+36933	16280	disease	sarcoma of cervix uteri	MONDO
+36945	3031	disease	endometrioid stromal and related neoplasms of the cervix	MONDO
+36954	24279_4265_918	disease	endometritis	MONDO_grouped
+36995	3853	disease	Bartholin gland adenocarcinoma	MONDO
+36998	3192	disease	rete ovarii neoplasm	MONDO
+37027	11366	disease	ovarian germ cell tumor	MONDO
+37038	21251	disease	endometrium neoplasm	MONDO
+37039	37742	disease	endometrioid stromal and related neoplasms	MONDO
+37040	3314	disease	endometrioid stromal and related neoplasms of the vagina	MONDO
+37041	2140	disease	vagina sarcoma	MONDO
+37042	4710	disease	uterus carcinoma in situ	MONDO
+37045	5602	disease	ovarian teratoma	MONDO
+37046	6980_3333	disease	struma ovarii	MONDO_grouped
+37047	18369	disease	immature ovarian teratoma	MONDO
+37049	646	disease	ovarian benign neoplasm	MONDO
+37062	5214	disease	vulva sarcoma	MONDO
+37066	6135	disease	cervical clear cell adenocarcinoma	MONDO
+37082	18171	disease	malignant germ cell tumor of ovary	MONDO
+37086	2193	disease	Bartholin gland benign neoplasm	MONDO
+37102	644	disease	cervical benign neoplasm	MONDO
+37109	3408	disease	ovarian primitive germ cell tumor	MONDO
+37113	3495	disease	ovarian squamous cell neoplasm	MONDO
+37122	3392	disease	fallopian tube germ cell tumor	MONDO
+37132	5590	disease	breast ductal adenocarcinoma	MONDO
+37136	6056	disease	squamous cell breast carcinoma	MONDO
+37145	4053	disease	bartholin gland squamous cell carcinoma	MONDO
+37146	6198	disease	endometrial squamous cell carcinoma	MONDO
+37150	16096	disease	malignant non-dysgerminomatous germ cell tumor of ovary	MONDO
+37152	16248	disease	familial ovarian cancer	MONDO
+37157	4005	disease	rete ovarii adenoma	MONDO
+37159	21629	disease	uterine ligament neoplasm	MONDO
+37161	922	disease	pelvic inflammatory disease	MONDO
+37162	3631	disease	cervical serous adenocarcinoma	MONDO
+37176	3665	disease	cervical endometrioid adenocarcinoma	MONDO
+37178	5026	disease	endometrioid adenocarcinoma	MONDO
+37188	3695	disease	ovarian clear cell adenofibroma	MONDO
+37204	3724	disease	non-proliferative fibrocystic change of the breast	MONDO
+37205	3725	disease	breast adenosis	MONDO
+37229	6344	disease	ovarian yolk sac tumor	MONDO
+37230	3760	disease	pediatric ovarian germ cell tumor	MONDO
+37252	3812	disease	ovarian endometrial cancer	MONDO
+37258	2480	disease	endometrioid tumor	MONDO
+37259	3819	disease	childhood teratoma of the ovary	MONDO
+37260	3820	disease	mature ovarian teratoma	MONDO
+37261	3821	disease	ovarian biphasic or triphasic teratoma	MONDO
+37278	24282	disease	mucinous ovarian cancer	MONDO
+37295	3813	disease	ovarian papillary tumor	MONDO
+37297	5211	disease	ovarian serous adenocarcinoma	MONDO
+37307	3126	disease	breast hemangioma	MONDO
+37310	1731	disease	benign vaginal mixed epithelial and mesenchymal neoplasm	MONDO
+37316	548	disease	ovarian clear cell cancer	MONDO
+37330	3434	disease	vaginal adenoma	MONDO
+37334	4989	disease	breast carcinoma	MONDO
+37336	2063	disease	breast papillomatosis	MONDO
+37345	3982	disease	bilateral breast carcinoma	MONDO
+37348	6192	disease	endometrial endometrioid adenocarcinoma	MONDO
+37351	3994	disease	botryoid-type embryonal rhabdomyosarcoma of the vagina	MONDO
+37352	16095	disease	vaginal rhabdomyosarcoma	MONDO
+37355	4007	disease	breast intraductal proliferative lesion	MONDO
+37365	3811	disease	ovarian seromucinous tumor	MONDO
+37379	3887	disease	ovarian mucinous adenofibroma	MONDO
+37392	56816	disease	vulvar neuroendocrine carcinoma	MONDO
+37404	6340	disease	ovarian serous adenofibroma	MONDO
+37410	3481	disease	dysgerminoma of ovary	MONDO
+37420	3463	disease	ovarian endometrioid adenofibroma	MONDO
+37423	6045	disease	ovarian clear cell adenocarcinoma	MONDO
+37436	21309	disease	malignant neoplasm of endocervix	MONDO
+37437	4262	disease	breast myoepitheliosis	MONDO
+37440	3208	disease	breast secretory carcinoma	MONDO
+37441	2058	disease	breast adenoma	MONDO
+37443	6043	disease	metaplastic breast carcinoma	MONDO
+37446	3861	disease	vulvar eccrine adenocarcinoma	MONDO
+37456	3507	disease	choriocarcinoma of ovary	MONDO
+37466	3795	disease	ovarian small cell carcinoma	MONDO
+37494	3237	disease	adenomyoma of uterine corpus	MONDO
+37502	3589	disease	liposarcoma of the ovary	MONDO
+37503	3581	disease	ovarian embryonal carcinoma	MONDO
+37512	2707	disease	breast mucinous carcinoma	MONDO
+37518	4491	disease	uterine corpus choriocarcinoma	MONDO
+37527	3461	disease	fallopian tube serous adenofibroma	MONDO
+37533	2585	disease	breast fibrocystic change, proliferative type	MONDO
+37534	4322	disease	non-gestational ovarian choriocarcinoma	MONDO
+37536	6134	disease	cervical adenosquamous carcinoma	MONDO
+37621	5917	disease	placenta disease	MONDO
+37655	5494	disease	triple-negative breast carcinoma	MONDO
+37670	6306	disease	mixed lobular and ductal breast carcinoma	MONDO
+37671	552	disease	breast lobular carcinoma	MONDO
+37711	24885	disease	malignant ovarian serous tumor	MONDO
+37732	23557	disease	infective vaginitis	MONDO
+37773	6513	disease	estrogen-receptor negative breast cancer	MONDO
+37774	616	disease	progesterone-receptor negative breast cancer	MONDO
+37775	618	disease	Her2-receptor negative breast cancer	MONDO
+37893	7019	disease	vulvovaginitis	MONDO
+37922	3661	disease	breast lymphoma	MONDO
+37928	16286	disease	adenoid cystic carcinoma of the cervix uteri	MONDO
+37954	16784	disease	gestational trophoblastic disease	MONDO
+37967	6335	disease	ovarian endometrioid adenocarcinoma	MONDO
+37968	24387	disease	benign ovarian sex cord-stromal tumor	MONDO
+37979	2178	disease	placenta cancer	MONDO
+37980	21498	disease	benign neoplasm of placenta	MONDO
+37997	20653	disease	vaginal adenocarcinoma	MONDO
+37998	37746	disease	malignant vaginal mixed epithelial and mesenchymal neoplasm	MONDO
+37999	15867	disease	vaginal carcinoma	MONDO
+38000	1938	disease	vulvar dystrophy	MONDO
+38030	21396	disease	polyp of vulva	MONDO
+38032	6622	disease	vulvar seborrheic keratosis	MONDO
+38055	3311	disease	endometrial stromal tumor	MONDO
+38089	1786	disease	uterine inflammatory disease	MONDO
+38095	2372	disease	ovarian monodermal and highly specialized teratoma	MONDO
+38183	15852	disease	excess breast volume or number	MONDO
+38184	15855	disease	isolated congenital breast hypoplasia/aplasia	MONDO
+38299	15846	disease	syndromic uterovaginal malformation	MONDO
+38374	15830_15831	disease	aplasia of the mullerian ducts	MONDO_grouped
+38395	15854	disease	supernumerary breasts	MONDO
+38408	3281	disease	ovarian cystic teratoma	MONDO
+38422	15856	disease	syndromic breast hypoplasia/aplasia	MONDO
+38428	18398	disease	female infertility due to a congenital hypogonadotropic hypogonadism	MONDO
+38445	15853	disease	deficient breast volume or number	MONDO
+38476	1641	disease	severe pre-eclampsia	MONDO
+38512	21124	disease	female infertility	MONDO
+38640	18944	disease	gestational trophoblastic neoplasm	MONDO
+38651	18402	disease	female infertility due to gonadal dysgenesis	MONDO
+38870	44338	disease	autoimmune primary ovarian failure	MONDO
+38899	24664	disease	hypertension, pregnancy-induced	MONDO
+39086	18444	disease	female infertility due to fertilization defect	MONDO
+39210	15828	disease	uterovaginal malformation	MONDO
+39211	19128	disease	mullerian aplasia	MONDO
+39212	15842	disease	bicornuate uterus	MONDO
+39213	15834	disease	didelphys uterus	MONDO
+39214	15837	disease	Unicervical bicornuate uterus	MONDO
+39215	18403_18414	disease	female infertility due to an implantation defect	MONDO_grouped
+39216	15829	disease	non-syndromic uterovaginal malformation	MONDO
+39217	2648	disease	mammary Paget disease	MONDO
+39253	21650	disease	uterine corpus neuroendocrine neoplasm	MONDO
+39447	18365	disease	malignant non-epithelial tumor of ovary	MONDO
+39448	21657	disease	ovarian sex cord-stromal tumor	MONDO
+39477	44013	disease	puerperal disorder	MONDO
+39602	23283	disease	ovarian granulosa cell tumor	MONDO
+39603	18172	disease	malignant sex cord stromal tumor of ovary	MONDO
+39604	36595	disease	ovarian Sertoli-Leydig cell tumor	MONDO
+39612	20650	disease	germ cell tumor of the vulva	MONDO
+39615	16093	disease	borderline epithelial tumor of ovary	MONDO
+39616	37255	disease	ovarian serous tumor	MONDO
+39644	2061	disease	intraductal papillary breast neoplasm	MONDO
+39647	4990	disease	breast tumor luminal A or B	MONDO
+39706	6736	disease	dysplasia of cervix	MONDO
+39720	1283	disease	endosalpingiosis	MONDO
+39731	3756	disease	ovarian mucinous neoplasm	MONDO
+39780	5993	disease	Trichomonas vaginitis urogenital infection	MONDO
+39788	20807	disease	ovarian sertoli-stromal cell tumor	MONDO
+39827	755	disease	ectopic pregnancy	MONDO
+39843	3532	disease	breast papillary carcinoma	MONDO
+39857	45059	disease	cribriform carcinoma of breast	MONDO
+39858	5023	disease	ductal breast carcinoma in situ	MONDO
+39863	21394	disease	polyp of vagina	MONDO
+83776	8159	disease	postmenopausal osteoporosis	MONDO
+83816	3792	disease	ovarian carcinosarcoma	MONDO
+83817	16249	disease	hereditary site-specific ovarian cancer syndrome	MONDO
+83818	17327	disease	primary non-gestational choriocarcinoma of ovary	MONDO
+83819	20538	disease	malignant dysgerminomatous germ cell tumor of ovary	MONDO
+83820	20541	disease	maligant granulosa cell tumor of ovary	MONDO
+83821	20542	disease	malignant Sertoli-Leydig cell tumor of ovary	MONDO
+83822	20543	disease	theca steroid-producing cell malignant tumor of ovary, not further specified	MONDO
+83943	4846	disease	placental abruption (disease)	MONDO
+83957	41161_6169_6410_6193	disease	endometrial hyperplasia	MONDO_grouped
+83965	1080	disease	acute gonococcal cervicitis	MONDO
+83986	6014	disease	vulvovaginal candidiasis	MONDO
+84021	41526	disease	pregnancy disorder with abortive outcome	MONDO
+84026	1932	disease	obsolete atrophic vulva	MONDO
+84027	1410	disease	postmenopausal atrophic vaginitis	MONDO
+84048	4264	disease	acute gonococcal endometritis	MONDO
+84071	5316	disease	bacterial vaginosis	MONDO
+84073	3632	disease	endocervicitis	MONDO
+84074	4808	disease	benign mammary dysplasia	MONDO
+84094	1119	disease	premature menopause	MONDO
+84102	1072	disease	mild pre-eclampsia	MONDO
+84120	1012	disease	obsolete breast fibroadenosis	MONDO
+84121	42451	disease	endomyometritis	MONDO
+84130	6244	disease	HER2 positive breast carcinoma	MONDO
+84167	5406	disease	gestational diabetes	MONDO
+84226	5929	disease	postpartum depression	MONDO
+84241	6375	disease	placental hemangioma	MONDO
+94553	19007	disease	vaginal atresia	MONDO
+94613	2205	disease	vulvar melanoma (disease)	MONDO
+94623	21642	disease	vulval varices	MONDO
+94644	6337	disease	ovarian endometriosis	MONDO
+94647	25483	disease	mammary neoplasms, animal	MONDO
+94666	5051	disease	invasive lobular breast carcinoma	MONDO
+94677	20540	disease	ovarian gynandroblastoma	MONDO
+94678	15871	disease	benign breast phyllodes tumor	MONDO
+94693	6804	disease	inflammatory breast carcinoma	MONDO
+94731	16258	disease	uterine corpus carcinofibroma	MONDO
+94738	3315	disease	endometrium carcinoma in situ	MONDO
+94766	4438	disease	sporadic breast cancer	MONDO
+94809	6096	disease	atypical endometrial hyperplasia	MONDO
+94810	6491	disease	vulvar lichen sclerosus	MONDO
+94841	21812	disease	adnexal spiradenoma/cylindroma of a sweat gland	MONDO
+94862	6477	disease	undifferentiated ovarian carcinoma	MONDO
+94890	2489	disease	malignant breast phyllodes tumor	MONDO
+94919	16573	disease	acute fatty liver of pregnancy	MONDO
+94981	22394_42491	disease	cervical intraepithelial neoplasia	MONDO_grouped
+95028	1323	disease	infant gynecomastia	MONDO
+95138	16786	disease	partial hydatidiform mole	MONDO
+95172	271	disease	tuberculous salpingitis	MONDO
+95237	543	disease	ovarian melanoma	MONDO
+95240	553	disease	uterine corpus endometrial carcinoma	MONDO
+95241	554	disease	endocervical adenocarcinoma	MONDO
+95249	615	disease	progesterone-receptor positive breast cancer	MONDO
+95288	749	disease	breast abscess	MONDO
+95341	970	disease	breast lipoma	MONDO
+95361	1009	disease	solitary cyst of breast	MONDO
+95397	1101	disease	fat necrosis of breast	MONDO
+95408	1136	disease	chylocele of tunica vaginalis	MONDO
+95421	1172_1171_1474	disease	salpingo-oophoritis	MONDO_grouped
+95469	1282	disease	fallopian tube endometriosis	MONDO
+95470	1284	disease	endometriosis of intestine	MONDO
+95471	1285	disease	endometriosis of pelvic peritoneum	MONDO
+95472	1287	disease	endometriosis in cutaneous scar	MONDO
+95473	1288	disease	endometriosis of rectovaginal septum and vagina	MONDO
+95581	1536	disease	vaginal leiomyoma	MONDO
+95590	1551	disease	ulceration of vulva	MONDO
+95597	21159_1575_1837	disease	gonococcal salpingitis	MONDO_grouped
+95598	1578	disease	hernia of ovary and fallopian tube	MONDO
+95635	1664	disease	submucous uterine fibroid	MONDO
+95641	1680	disease	vaginal mullerian papilloma	MONDO
+95671	1736	disease	neonatal infective mastitis	MONDO
+95676	1745	disease	subserous uterine fibroid	MONDO
+95681	1753	disease	female infertility of uterine origin	MONDO
+95682	1754	disease	eclampsia	MONDO
+95697	1779	disease	vaginal squamous papilloma	MONDO
+95698	1781	disease	uterine corpus adenomatoid tumor	MONDO
+95700	1783	disease	endometrial stromal nodule	MONDO
+95713	1808	disease	chronic subinvolution of uterus	MONDO
+95714	1809	disease	adhesions of uterus	MONDO
+95723	1841	disease	uterine corpus epithelioid leiomyoma	MONDO
+95724	1842	disease	uterine corpus dissecting leiomyoma	MONDO
+95725	1843	disease	uterus interstitial leiomyoma	MONDO
+95726	1844	disease	uterine corpus myxoid leiomyoma	MONDO
+95727	1845	disease	uterine corpus lipoleiomyoma	MONDO
+95728	1846	disease	uterine corpus bizarre leiomyoma	MONDO
+95804	2029	disease	chronic gonorrhea of cervix	MONDO
+95808	2055	disease	benign eccrine breast spiradenoma	MONDO
+95810	2062	disease	breast myofibroblastoma	MONDO
+95811	2064	disease	breast angiomatosis	MONDO
+95812	2066_2065	disease	breast adenomyoepithelioma	MONDO_grouped
+95818	2077	disease	low implantation of placenta	MONDO
+95835	2143	disease	vaginal yolk sac tumor	MONDO
+95838	2159	disease	fallopian tube leiomyosarcoma	MONDO
+95839	2162	disease	fallopian tube adenosarcoma	MONDO
+95844	2188	disease	vulvar nodular hidradenoma	MONDO
+95845	2190	disease	vulvar syringoma	MONDO
+95846	2192	disease	vulvar angiokeratoma	MONDO
+95849	2199	disease	benign mixed tumor of the vulva	MONDO
+95851	2201	disease	vulvar trichoepithelioma	MONDO
+95854	2207	disease	vulval Paget disease	MONDO
+95857	2223	disease	ovarian malignant mesothelioma	MONDO
+95858	2224	disease	malignant ovarian cyst	MONDO
+95859	2226	disease	tuberculous oophoritis	MONDO
+95860	2227	disease	ovarian lymphoma	MONDO
+95861	2230	disease	ovarian Wilms tumor	MONDO
+95866	2255	disease	hypertrophic elongation of cervix	MONDO
+95885	2371	disease	breast pericanalicular fibroadenoma	MONDO
+95888	2377	disease	breast intracanalicular fibroadenoma	MONDO
+95907	2455	disease	exocervical carcinoma	MONDO
+95909	2487	disease	breast granular cell tumor	MONDO
+95916	2534	disease	fallopian tube papilloma	MONDO
+95932	2583	disease	mucinous ovarian cystadenoma	MONDO
+95962	2671	disease	signet ring cell breast carcinoma	MONDO
+95970	2701	disease	ovarian mucinous cystadenocarcinoma	MONDO
+95972	2705	disease	breast mucinous cystadenocarcinoma	MONDO
+95973	2706	disease	cervix endometriosis	MONDO
+95982	2740	disease	uterine ligament mucinous adenocarcinoma	MONDO
+95983	2744	disease	fallopian tube mucinous adenocarcinoma	MONDO
+95984	2747	disease	endometrial mucinous adenocarcinoma	MONDO
+95990	2758	disease	vulva verrucous carcinoma	MONDO
+95992	2761	disease	cervical verrucous carcinoma	MONDO
+96010	2828	disease	Bartholin gland transitional cell carcinoma	MONDO
+96012	2832	disease	endometrial transitional cell carcinoma	MONDO
+96013	2833	disease	fallopian tube transitional cell carcinoma	MONDO
+96024	2858	disease	ovary rhabdomyosarcoma	MONDO
+96025	2859	disease	breast rhabdomyosarcoma	MONDO
+96031	2878	disease	uterine corpus adenosarcoma	MONDO
+96032	2880	disease	ovarian adenosarcoma	MONDO
+96033	2881	disease	vaginal adenosarcoma	MONDO
+96039	2920	disease	malignant ovarian Brenner tumor	MONDO
+96040	2923	disease	uterine corpus endometrial stromal sarcoma	MONDO
+96059	2955	disease	vulva basal cell carcinoma	MONDO
+96070	2975	disease	malignant breast melanoma	MONDO
+96076	2988	disease	cervix melanoma	MONDO
+96087	3024	disease	breast angiosarcoma	MONDO
+96092	3030	disease	endometrioid stromal sarcoma of the cervix	MONDO
+96095	3035	disease	ovarian angiosarcoma	MONDO
+96100	3049	disease	ovarian large-cell neuroendocrine carcinoma	MONDO
+96101	3051	disease	non specific chronic endometritis	MONDO
+96102	3052	disease	granulomatous endometritis	MONDO
+96113	3087	disease	mucoepidermoid breast carcinoma	MONDO
+96143	3185	disease	adenoid cystic breast carcinoma	MONDO
+96144	3187	disease	Bartholin gland adenoid cystic carcinoma	MONDO
+96146	3191	disease	rete ovarii adenocarcinoma	MONDO
+96159	3253	disease	vulvar granular cell tumor	MONDO
+96171	3285	disease	fallopian tube leiomyoma	MONDO
+96179	3298	disease	vulvar leiomyoma	MONDO
+96188	3312	disease	ovarian endometrioid stromal and related neoplasms	MONDO
+96189	3313	disease	endometrioid stromal sarcoma of the vagina	MONDO
+96196	3328	disease	fallopian tube adenomatoid tumor	MONDO
+96197	3332	disease	malignant struma ovarii	MONDO
+96208	3355	disease	ovary leiomyosarcoma	MONDO
+96215	3369	disease	vagina leiomyosarcoma	MONDO
+96217	3371	disease	breast leiomyosarcoma	MONDO
+96218	3372	disease	vulvar leiomyosarcoma	MONDO
+96223	3383	disease	fallopian tube clear cell adenocarcinoma	MONDO
+96224	3384	disease	uterine ligament clear cell adenocarcinoma	MONDO
+96227	3390	disease	glycogen-rich clear cell breast carcinoma	MONDO
+96228	3391	disease	vulvar alveolar soft part sarcoma	MONDO
+96233	3411	disease	breast hemangiopericytoma	MONDO
+96237	3419	disease	Bartholin gland adenoma	MONDO
+96248	3458	disease	uterine corpus adenofibroma	MONDO
+96260	3494	disease	ovarian squamous cell carcinoma	MONDO
+96264	3503	disease	fallopian tube squamous cell carcinoma	MONDO
+96268	3515	disease	fallopian tube teratoma	MONDO
+96276	3535	disease	fallopian tube papillary adenocarcinoma	MONDO
+96279	3548	disease	adenosquamous breast carcinoma	MONDO
+96283	3555	disease	Bartholin gland adenosquamous carcinoma	MONDO
+96284	3556	disease	endometrial adenosquamous carcinoma	MONDO
+96301	3593	disease	breast liposarcoma	MONDO
+96305	3599	disease	vulvar liposarcoma	MONDO
+96310	3610	disease	rete ovarii cystadenoma	MONDO
+96311	3611	disease	uterine ligament papillary cystadenoma associated with von Hippel-Lindau disease	MONDO
+96312	3616	disease	salpingitis isthmica nodosa	MONDO
+96316	3624	disease	acinic cell breast carcinoma	MONDO
+96317	3626	disease	uterine ligament serous adenocarcinoma	MONDO
+96319	3629	disease	uterine corpus serous adenocarcinoma	MONDO
+96321	3635	disease	sebaceous breast carcinoma	MONDO
+96322	3636	disease	vulvar sebaceous carcinoma	MONDO
+96333	3663	disease	uterine ligament endometrioid adenocarcinoma	MONDO
+96334	3666	disease	fallopian tube endometrioid adenocarcinoma	MONDO
+96347	3694	disease	ovarian clear cell cystadenofibroma	MONDO
+96351	3702	disease	uterus intravascular leiomyomatosis	MONDO
+96352	3704	disease	uterine corpus diffuse leiomyomatosis	MONDO
+96357	3710	disease	ovarian mixed germ cell neoplasm	MONDO
+96364	3723	disease	blunt duct adenosis of breast	MONDO
+96365	3726	disease	apocrine adenosis of breast	MONDO
+96367	3728	disease	breast fibrosarcoma	MONDO
+96381	3759	disease	childhood ovarian yolk sac tumor	MONDO
+96383	3768	disease	signet ring cell variant cervical mucinous adenocarcinoma	MONDO
+96390	3782	disease	uterine corpus epithelioid leiomyosarcoma	MONDO
+96402	3818	disease	childhood mature teratoma of the ovary	MONDO
+96410	3839	disease	ovarian mucinous adenocarcinofibroma	MONDO
+96417	3851	disease	ovarian fetiform teratoma	MONDO
+96418	3852	disease	ovarian solid teratoma	MONDO
+96429	3872	disease	ovarian papillary cystadenoma	MONDO
+96430	3873	disease	ovarian surface papilloma	MONDO
+96431	3874	disease	ovarian serous surface papillary adenocarcinoma	MONDO
+96432	3879	disease	ovarian endometrioid adenocarcinofibroma	MONDO
+96434	3881	disease	vulvar apocrine adenocarcinoma	MONDO
+96444	3896	disease	breast capillary hemangioma	MONDO
+96445	3897	disease	breast epithelioid hemangioma	MONDO
+96449	3903	disease	benign vaginal mixed tumor	MONDO
+96451	3905	disease	ovarian yolk sac tumor, glandular pattern	MONDO
+96452	3906	disease	ovarian yolk sac tumor, hepatoid pattern	MONDO
+96453	3907	disease	ovarian yolk sac tumor, polyvesicular vitelline pattern	MONDO
+96455	3909	disease	Bartholin gland adenomyoma	MONDO
+96461	3922	disease	ovarian clear cell malignant adenofibroma	MONDO
+96464	3928	disease	uterine corpus myxoid leiomyosarcoma	MONDO
+96467	3934	disease	breast apocrine carcinoma	MONDO
+96468	3935	disease	oncocytic breast carcinoma	MONDO
+96469	3936	disease	invasive tubular breast carcinoma	MONDO
+96477	3946	disease	vaginal villous adenoma	MONDO
+96480	3955	disease	juvenile breast papillomatosis	MONDO
+96483	3959	disease	breast large cell neuroendocrine carcinoma	MONDO
+96496	3983	disease	synchronous bilateral breast carcinoma	MONDO
+96499	3989	disease	polyembryoma of the ovary	MONDO
+96500	3990	disease	malignant breast myoepithelioma	MONDO
+96501	3991	disease	villoglandular endometrial endometrioid adenocarcinoma	MONDO
+96502	3993	disease	childhood vagina botryoid rhabdomyosarcoma	MONDO
+96503	3995_4013	disease	vagina botryoid embryonal rhabdomyosarcoma	MONDO_grouped
+96505	3998	disease	vaginal tubular adenoma	MONDO
+96506	4006	disease	rete ovarii cystadenofibroma	MONDO
+96511	4019	disease	oxyphilic endometrial endometrioid adenocarcinoma	MONDO
+96515	4031	disease	ovary mixed epithelial carcinoma	MONDO
+96516	4032	disease	ovarian seromucinous carcinoma	MONDO
+96517	4033	disease	familial ovarian carcinoma	MONDO
+96537	4074	disease	ovarian mucinous cystadenofibroma	MONDO
+96542	4082	disease	childhood immature teratoma of ovary	MONDO
+96547	4088	disease	cervical basaloid carcinoma	MONDO
+96549	4090	disease	vulvar basaloid squamous cell carcinoma	MONDO
+96567	4120	disease	Bartholin gland small cell carcinoma	MONDO
+96578	4136	disease	ovarian endometrioid cystadenoma	MONDO
+96584	4150	disease	breast giant fibroadenoma	MONDO
+96591	4161	disease	uterine corpus apoplectic leiomyoma	MONDO
+96592	4162	disease	uterine corpus cellular leiomyoma	MONDO
+96596	4166	disease	hereditary fallopian tube carcinoma	MONDO
+96600	4172	disease	uterine corpus adenocarcinofibroma	MONDO
+96602	4174	disease	secretory uterine corpus endometrioid adenocarcinoma	MONDO
+96603	4175	disease	mucin-rich endometrial endometrioid adenocarcinoma	MONDO
+96605	4181	disease	breast adenomyoepithelial adenosis	MONDO
+96607	4185	disease	ovarian serous cystadenofibroma	MONDO
+96611	4193	disease	pediatric ovarian dysgerminoma	MONDO
+96612	4194	disease	ovarian stromal hyperthecosis	MONDO
+96616	4199	disease	vulvar keratinizing squamous cell carcinoma	MONDO
+96625	4212	disease	vulvar keratoacanthoma-like carcinoma	MONDO
+96626	4213	disease	vulvar non-keratinizing squamous cell carcinoma	MONDO
+96627	4214	disease	ovarian endometrioid cystadenofibroma	MONDO
+96631	4220	disease	endometrial endometrioid adenocarcinoma with spindled epithelial cells	MONDO
+96632	4221	disease	uterine corpus perivascular epithelioid cell tumor	MONDO
+96633	4222	disease	ovarian clear cell cystadenocarcinoma	MONDO
+96638	4229	disease	acantholytic variant squamous cell breast carcinoma	MONDO
+96639	4231	disease	spindle cell variant squamous cell breast carcinoma	MONDO
+96640	4232	disease	large cell keratinizing variant squamous cell breast carcinoma	MONDO
+96645	4239	disease	cervical keratinizing squamous cell carcinoma	MONDO
+96647	4243	disease	vulvar proximal-type epithelioid sarcoma	MONDO
+96652	4255	disease	Wolffian adnexal tumor	MONDO
+96657	4261	disease	periductal breast myoepitheliosis	MONDO
+96661	4269	disease	breast cystic hypersecretory carcinoma	MONDO
+96662	4270	disease	breast ductal adenoma	MONDO
+96663	4271	disease	pregnancy adenoma	MONDO
+96665	4273	disease	breast apocrine adenoma	MONDO
+96666	4274	disease	mixed epithelial/mesenchymal metaplastic breast carcinoma	MONDO
+96671	4281	disease	vulvar eccrine porocarcinoma	MONDO
+96672	4283	disease	vulvar clear cell hidradenocarcinoma	MONDO
+96674	4288	disease	scirrhous breast carcinoma	MONDO
+96678	4294	disease	gestational ovarian choriocarcinoma	MONDO
+96680	4296	disease	cervical lymphoepithelioma-like carcinoma	MONDO
+96698	4318	disease	pulmonary type ovarian small cell carcinoma	MONDO
+96699	4319	disease	hypercalcemic type ovarian small cell carcinoma	MONDO
+96700	4321	disease	endometrial mixed adenocarcinoma	MONDO
+96722	4360	disease	breast extraskeletal osteosarcoma	MONDO
+96738	4386	disease	uterine corpus atypical polypoid adenomyoma	MONDO
+96739	4387	disease	luteoma of pregnancy	MONDO
+96756	4414	disease	tamoxifen-related endometrial lesion	MONDO
+96762	4420	disease	breast malignant eccrine spiradenoma	MONDO
+96763	4421	disease	sclerosing breast papilloma	MONDO
+96774	4436	disease	ovarian myxoid liposarcoma	MONDO
+96777	4441	disease	childhood ovarian embryonal carcinoma	MONDO
+96784	4449	disease	intraductal breast myoepitheliosis	MONDO
+96791	4461	disease	vaginal tubulovillous adenoma	MONDO
+96800	4472	disease	breast columnar cell mucinous carcinoma	MONDO
+96810	4486	disease	endocervical type cervical adenomyoma	MONDO
+96811	4487	disease	endometrial type cervical adenomyoma	MONDO
+96813	4489	disease	fallopian tube gestational choriocarcinoma	MONDO
+96814	4490	disease	gestational uterine corpus choriocarcinoma	MONDO
+96822	4501	disease	fallopian tube cystadenofibroma	MONDO
+96825	4505	disease	central breast papilloma	MONDO
+96826	4506	disease	microscopic breast papilloma	MONDO
+96827	4507	disease	atypical breast papilloma	MONDO
+96840	4530	disease	early invasive cervical adenocarcinoma	MONDO
+96841	4531	disease	sclerosing adenosis of breast	MONDO
+96843	4534	disease	microglandular adenosis of breast	MONDO
+96844	4535	disease	childhood choriocarcinoma of the ovary	MONDO
+96845	4537	disease	intestinal variant cervical mucinous adenocarcinoma	MONDO
+96846	4538	disease	endocervical type cervical mucinous adenocarcinoma	MONDO
+96848	4542	disease	cervical adenosquamous carcinoma, glassy cell variant	MONDO
+96855	4552	disease	microinvasive cervical squamous cell carcinoma	MONDO
+96863	4562	disease	breast apocrine carcinoma in situ	MONDO
+96874	4593	disease	Bartholin duct cyst	MONDO
+96875	4594	disease	puerperal pulmonary embolism	MONDO
+96908	4679	disease	leukoplakia of vagina	MONDO
+96914	4702	disease	uterine cervix leukoplakia	MONDO
+96940	4787	disease	cervical mullerian papilloma	MONDO
+96941	4788	disease	cervix squamous papilloma	MONDO
+96942	4792	disease	cancer of isthmus of fallopian tube	MONDO
+97002	4936	disease	uterine inversion	MONDO
+97008	4961	disease	stage I endometrioid carcinoma	MONDO
+97009	4962	disease	stage II endometrioid carcinoma	MONDO
+97012	4984	disease	basal-like breast carcinoma	MONDO
+97017	5063	disease	medullary breast carcinoma	MONDO
+97034	5179	disease	ovarian adenoma benign	MONDO
+97039	5198_6274	disease	vulvar intraepithelial neoplasia	MONDO_grouped
+97043	5250	disease	placental villitis	MONDO
+97125	5698	disease	cervical incompetence	MONDO
+97199	5916	disease	placenta accreta	MONDO
+97229	6027	disease	breast synovial sarcoma	MONDO
+97234	6046	disease	ovarian serous cystadenocarcinoma	MONDO
+97236	6050	disease	pleomorphic breast carcinoma	MONDO
+97254	6098	disease	atypical lobular breast hyperplasia	MONDO
+97257	6118	disease	breast fibrosis	MONDO
+97258	6119	disease	breast mucosa-associated lymphoid tissue lymphoma	MONDO
+97263	6132	disease	cervical adenoid basal carcinoma	MONDO
+97264	6133	disease	cervical adenoid cystic carcinoma	MONDO
+97265	6137	disease	cervical intraepithelial neoplasia grade 2/3	MONDO
+97266	6138	disease	cervical large cell neuroendocrine carcinoma	MONDO
+97268	6140	disease	cervical mucinous adenocarcinoma, minimal deviation variant	MONDO
+97269	6141	disease	cervical villoglandular adenocarcinoma	MONDO
+97270	6142	disease	cervical small cell carcinoma	MONDO
+97271	6144	disease	cervical Wilms tumor	MONDO
+97283	6166	disease	columnar cell hyperplasia of the breast	MONDO
+97290	6184	disease	ductal breast carcinoma in situ and lobular carcinoma in situ	MONDO
+97293	6191	disease	endometrial clear cell adenocarcinoma	MONDO
+97294	6195	disease	endometrial polyp	MONDO
+97295	6196	disease	endometrial serous adenocarcinoma	MONDO
+97296	6197	disease	endometrial small cell carcinoma	MONDO
+97297	6199	disease	endometrial undifferentiated carcinoma	MONDO
+97299	6207	disease	fallopian tube carcinosarcoma	MONDO
+97300	6208	disease	fallopian tube serous adenocarcinoma	MONDO
+97329	6270	disease	lobular breast carcinoma in situ	MONDO
+97350	6324	disease	normal breast-like subtype of breast carcinoma	MONDO
+97353	6336	disease	ovarian endometrioid adenocarcinoma with squamous differentiation	MONDO
+97354	6339	disease	ovarian microcystic stromal tumor	MONDO
+97355	6343	disease	ovarian transitional cell carcinoma	MONDO
+97366	6374	disease	placental choriocarcinoma	MONDO
+97419	6484	disease	usual ductal breast hyperplasia	MONDO
+97420	6487	disease	vaginal adenoid cystic carcinoma	MONDO
+97421	6488	disease	vaginal carcinosarcoma	MONDO
+97422	6489	disease	vaginal melanoma	MONDO
+97423	6490	disease	vaginal squamous cell carcinoma	MONDO
+97426	6512	disease	estrogen-receptor positive breast cancer	MONDO
+97461	6620	disease	vulva fibroepithelial polyp	MONDO
+97462	6621	disease	vulvar inverted follicular keratosis	MONDO
+97479	6696	disease	cervix erosion	MONDO
+97790	11594	disease	ovarian dysgenesis, hypergonadotropic, with short stature and recurrent metabolic acidosis	MONDO
+97825	11931	disease	ovarian cancer, susceptibility to, 1	MONDO
+98038	15832	disease	true unicornuate uterus	MONDO	# pragma: allowlist secret
+98039	15833	disease	pseudounicornuate uterus	MONDO	# pragma: allowlist secret
+98040	15835	disease	Bicervical bicornuate uterus and blind hemivagina	MONDO
+98041	15836	disease	Bicervical bicornuate uterus with patent cervix and vagina	MONDO
+98042	15838	disease	cordiform uterus	MONDO
+98043	15839_15840_15841	disease	septate uterus	MONDO_grouped
+98044	15843	disease	uterine hypoplasia	MONDO
+98045	15844	disease	agenesis and aplasia of uterine body	MONDO
+98046	15845	disease	uterine cervical aplasia and agenesis	MONDO
+98047	15849	disease	longitudinal vaginal septum	MONDO
+98048	15850	disease	transverse vaginal septum	MONDO
+98049	15872	disease	giant adenofibroma of the breast	MONDO
+98051	15874	disease	benign ductal tumor of breast	MONDO
+98083	16251	disease	salivary gland type cancer of the breast	MONDO
+98085	16260	disease	uterine corpus rhabdomyosarcoma	MONDO
+98086	16276	disease	high-grade neuroendocrine carcinoma of the cervix uteri	MONDO
+98087	16282	disease	rhabdomyosarcoma of the cervix uteri	MONDO
+98088	16283	disease	leiomyosarcoma of the cervix uteri	MONDO
+98089	16284	disease	primitive neuroectodermal tumor of the cervix uteri	MONDO
+98090	16287	disease	adenoid basal carcinoma of the cervix uteri	MONDO
+98091	16289	disease	malignant germ cell tumor of cervix uteri	MONDO
+98270	17330	disease	malignancy diagnosed during pregnancy	MONDO
+98537	18587	disease	non-recovering obstetric brachial plexus lesion	MONDO
+98548	18623	disease	postpartum psychosis	MONDO
+98620	18987	disease	granulomatous mastitis	MONDO
+98777	19932	disease	isolated partial vaginal agenesis	MONDO
+98874	20582	disease	benign uterine ligament neoplasm	MONDO
+98878	20646	disease	ocular adnexal lymphoma	MONDO
+98880	20651	disease	mixed germ cell tumor of vulva	MONDO
+98881	20652	disease	immature teratoma of vulva	MONDO
+98886	20662	disease	borderline ovarian serous tumor	MONDO
+98932	21090	disease	lipid-rich breast carcinoma	MONDO
+98934	21115	disease	luminal B breast carcinoma	MONDO
+98935	21116	disease	luminal A breast carcinoma	MONDO
+98941	21175	disease	herpetic vulvovaginitis	MONDO
+98993	21471	disease	benign neoplasm of endometrium	MONDO
+99019	21576	disease	fallopian tube endometrioid tumor	MONDO
+99033	21742	disease	puerperal infection	MONDO
+99072	21950	disease	autoimmune oophoritis	MONDO
+99190	22607	disease	extraovarian Brenner tumor of the vagina	MONDO
+99349	22971	disease	diabetes persistent mullerian ducts	MONDO
+99431	23165	disease	florid cystic endosalpingiosis of the uterus	MONDO
+99453	23227	disease	gestational diabetes insipidus	MONDO
+99456	23238	disease	giant mammary hamartoma	MONDO
+99601	25100	disease	mastitis, bovine	MONDO
+99645	25956	disease	ovarian remnant syndrome	MONDO
+99660	30708	disease	Trichomonas cervicitis	MONDO
+99661	30720	disease	trichomonal vulvovaginitis	MONDO
+99709	36915	disease	benign ovarian mucinous tumor	MONDO
+99713	37253	disease	ovarian thecoma	MONDO
+99784	43154	disease	neonatal ovarian cyst	MONDO
+99802	43226	disease	postpartum amenorrhea-galactorrhea syndrome	MONDO
+99842	43759	disease	abdominal ectopic pregnancy	MONDO
+99843	43762	disease	tubal pregnancy	MONDO
+99858	44014	disease	postpartum thyroiditis	MONDO
+99862	44098	disease	ovarian ectopic pregnancy	MONDO
+99863	44101	disease	pregnancy, cornual	MONDO
+99878	44626	disease	female infertility due to oocyte meiotic arrest	MONDO
+99909	44783	disease	solid papillary breast carcinoma	MONDO
+99939	45060	disease	intraductal cribriform breast adenocarcinoma	MONDO
+99946	56813	disease	hormone-resistant breast carcinoma	MONDO
+99955	60774	disease	vaginal fibroepithelial polyp	MONDO
+100012	100194	disease	pregnancy associated osteoporosis	MONDO
+100021	200000	disease	uterine ligament adenosarcoma	MONDO

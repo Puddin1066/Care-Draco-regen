@@ -1,0 +1,274 @@
+draco_condition	node_index	node_id	node_source	node_name	match
+malignant neoplasm of breast	28240	12933_11450_13253_13669	MONDO_grouped	breast-ovarian cancer, familial, susceptibility to	name
+malignant neoplasm of breast	28347	16419	MONDO	hereditary breast carcinoma	name
+malignant neoplasm of breast	32617	3582	MONDO	hereditary breast ovarian cancer syndrome	name
+malignant neoplasm of breast	35770	6116	MONDO	breast carcinoma by gene expression profile	name
+malignant neoplasm of breast	35771	21100	MONDO	breast neoplasm	name
+malignant neoplasm of breast	35941	620	MONDO	breast benign neoplasm	name
+malignant neoplasm of breast	36486	21046	MONDO	breast fibroepithelial neoplasm	name
+malignant neoplasm of breast	36487	2488	MONDO	intraductal breast neoplasm	name
+malignant neoplasm of breast	36490	2483	MONDO	breast myoepithelial tumor	name
+malignant neoplasm of breast	36690	4658	MONDO	breast carcinoma in situ	name
+malignant neoplasm of breast	36691	7254	MONDO	breast cancer	name
+malignant neoplasm of breast	36692	21047	MONDO	breast phyllodes tumor	name
+malignant neoplasm of breast	36772	6256	MONDO	invasive breast carcinoma	name
+malignant neoplasm of breast	36798	4953	MONDO	invasive ductal breast carcinoma	name
+malignant neoplasm of breast	36921	2485	MONDO	breast neuroendocrine neoplasm	name
+malignant neoplasm of breast	37136	6056	MONDO	squamous cell breast carcinoma	name
+malignant neoplasm of breast	37334	4989	MONDO	breast carcinoma	name
+malignant neoplasm of breast	37345	3982	MONDO	bilateral breast carcinoma	name
+malignant neoplasm of breast	37440	3208	MONDO	breast secretory carcinoma	name
+malignant neoplasm of breast	37443	6043	MONDO	metaplastic breast carcinoma	name
+malignant neoplasm of breast	37512	2707	MONDO	breast mucinous carcinoma	name
+malignant neoplasm of breast	37655	5494	MONDO	triple-negative breast carcinoma	name
+malignant neoplasm of breast	37670	6306	MONDO	mixed lobular and ductal breast carcinoma	name
+malignant neoplasm of breast	37671	552	MONDO	breast lobular carcinoma	name
+malignant neoplasm of breast	37773	6513	MONDO	estrogen-receptor negative breast cancer	name
+malignant neoplasm of breast	37774	616	MONDO	progesterone-receptor negative breast cancer	name
+malignant neoplasm of breast	37775	618	MONDO	Her2-receptor negative breast cancer	name
+malignant neoplasm of breast	39644	2061	MONDO	intraductal papillary breast neoplasm	name
+malignant neoplasm of breast	39647	4990	MONDO	breast tumor luminal A or B	name
+malignant neoplasm of breast	39843	3532	MONDO	breast papillary carcinoma	name
+malignant neoplasm of breast	39857	45059	MONDO	cribriform carcinoma of breast	name
+malignant neoplasm of breast	39858	5023	MONDO	ductal breast carcinoma in situ	name
+malignant neoplasm of breast	84130	6244	MONDO	HER2 positive breast carcinoma	name
+malignant neoplasm of breast	94666	5051	MONDO	invasive lobular breast carcinoma	name
+malignant neoplasm of breast	94678	15871	MONDO	benign breast phyllodes tumor	name
+malignant neoplasm of breast	94693	6804	MONDO	inflammatory breast carcinoma	name
+malignant neoplasm of breast	94766	4438	MONDO	sporadic breast cancer	name
+malignant neoplasm of breast	94890	2489	MONDO	malignant breast phyllodes tumor	name
+malignant neoplasm of breast	95249	615	MONDO	progesterone-receptor positive breast cancer	name
+malignant neoplasm of breast	95909	2487	MONDO	breast granular cell tumor	name
+malignant neoplasm of breast	95962	2671	MONDO	signet ring cell breast carcinoma	name
+malignant neoplasm of breast	96113	3087	MONDO	mucoepidermoid breast carcinoma	name
+malignant neoplasm of breast	96143	3185	MONDO	adenoid cystic breast carcinoma	name
+malignant neoplasm of breast	96227	3390	MONDO	glycogen-rich clear cell breast carcinoma	name
+malignant neoplasm of breast	96279	3548	MONDO	adenosquamous breast carcinoma	name
+malignant neoplasm of breast	96316	3624	MONDO	acinic cell breast carcinoma	name
+malignant neoplasm of breast	96321	3635	MONDO	sebaceous breast carcinoma	name
+malignant neoplasm of breast	96467	3934	MONDO	breast apocrine carcinoma	name
+malignant neoplasm of breast	96468	3935	MONDO	oncocytic breast carcinoma	name
+malignant neoplasm of breast	96469	3936	MONDO	invasive tubular breast carcinoma	name
+malignant neoplasm of breast	96483	3959	MONDO	breast large cell neuroendocrine carcinoma	name
+malignant neoplasm of breast	96496	3983	MONDO	synchronous bilateral breast carcinoma	name
+malignant neoplasm of breast	96638	4229	MONDO	acantholytic variant squamous cell breast carcinoma	name
+malignant neoplasm of breast	96639	4231	MONDO	spindle cell variant squamous cell breast carcinoma	name
+malignant neoplasm of breast	96640	4232	MONDO	large cell keratinizing variant squamous cell breast carcinoma	name
+malignant neoplasm of breast	96661	4269	MONDO	breast cystic hypersecretory carcinoma	name
+malignant neoplasm of breast	96666	4274	MONDO	mixed epithelial/mesenchymal metaplastic breast carcinoma	name
+malignant neoplasm of breast	96674	4288	MONDO	scirrhous breast carcinoma	name
+malignant neoplasm of breast	96800	4472	MONDO	breast columnar cell mucinous carcinoma	name
+malignant neoplasm of breast	96863	4562	MONDO	breast apocrine carcinoma in situ	name
+malignant neoplasm of breast	97012	4984	MONDO	basal-like breast carcinoma	name
+malignant neoplasm of breast	97017	5063	MONDO	medullary breast carcinoma	name
+malignant neoplasm of breast	97236	6050	MONDO	pleomorphic breast carcinoma	name
+malignant neoplasm of breast	97290	6184	MONDO	ductal breast carcinoma in situ and lobular carcinoma in situ	name
+malignant neoplasm of breast	97329	6270	MONDO	lobular breast carcinoma in situ	name
+malignant neoplasm of breast	97350	6324	MONDO	normal breast-like subtype of breast carcinoma	name
+malignant neoplasm of breast	97426	6512	MONDO	estrogen-receptor positive breast cancer	name
+malignant neoplasm of breast	98051	15874	MONDO	benign ductal tumor of breast	name
+malignant neoplasm of breast	98083	16251	MONDO	salivary gland type cancer of the breast	name
+malignant neoplasm of breast	98932	21090	MONDO	lipid-rich breast carcinoma	name
+malignant neoplasm of breast	98934	21115	MONDO	luminal B breast carcinoma	name
+malignant neoplasm of breast	98935	21116	MONDO	luminal A breast carcinoma	name
+malignant neoplasm of breast	99909	44783	MONDO	solid papillary breast carcinoma	name
+malignant neoplasm of breast	99946	56813	MONDO	hormone-resistant breast carcinoma	name
+osteoporosis, postmenopausal	83776	8159	MONDO	postmenopausal osteoporosis	name
+endometrial neoplasms	30827	11962	MONDO	endometrial cancer	name
+endometrial neoplasms	35738	2447	MONDO	endometrial carcinoma (disease)	name
+endometrial neoplasms	36387	4526	MONDO	mixed endometrial stromal and smooth muscle tumor	name
+endometrial neoplasms	37146	6198	MONDO	endometrial squamous cell carcinoma	name
+endometrial neoplasms	37252	3812	MONDO	ovarian endometrial cancer	name
+endometrial neoplasms	38055	3311	MONDO	endometrial stromal tumor	name
+endometrial neoplasms	95240	553	MONDO	uterine corpus endometrial carcinoma	name
+endometrial neoplasms	96012	2832	MONDO	endometrial transitional cell carcinoma	name
+endometrial neoplasms	96284	3556	MONDO	endometrial adenosquamous carcinoma	name
+endometrial neoplasms	97296	6197	MONDO	endometrial small cell carcinoma	name
+endometrial neoplasms	97297	6199	MONDO	endometrial undifferentiated carcinoma	name
+uterine neoplasms	35739	6003	MONDO	uterine corpus cancer	name
+uterine neoplasms	35784	21353	MONDO	tumor of uterus	name
+uterine neoplasms	35791	21230_632_42487	MONDO_grouped	uterine cervix neoplasm	name
+uterine neoplasms	36036	1351	MONDO	uterine adnexa cancer	name
+uterine neoplasms	36168	2715	MONDO	uterine cancer	name
+uterine neoplasms	36662	5213	MONDO	uterine carcinoma	name
+uterine neoplasms	36818	3612	MONDO	uterine ligament cancer	name
+uterine neoplasms	36889	2879	MONDO	uterine body mixed cancer	name
+uterine neoplasms	36890	16255	MONDO	uterine corpus mixed epithelial and mesenchymal neoplasm	name
+uterine neoplasms	37042	4710	MONDO	uterus carcinoma in situ	name
+uterine neoplasms	37159	21629	MONDO	uterine ligament neoplasm	name
+uterine neoplasms	39253	21650	MONDO	uterine corpus neuroendocrine neoplasm	name
+uterine neoplasms	95240	553	MONDO	uterine corpus endometrial carcinoma	name
+uterine neoplasms	95698	1781	MONDO	uterine corpus adenomatoid tumor	name
+uterine neoplasms	96632	4221	MONDO	uterine corpus perivascular epithelioid cell tumor	name
+uterine neoplasms	98874	20582	MONDO	benign uterine ligament neoplasm	name
+neoplasm, ovarian	28240	12933_11450_13253_13669	MONDO_grouped	breast-ovarian cancer, familial, susceptibility to	name
+neoplasm, ovarian	31477	8170	MONDO	ovarian cancer	name
+neoplasm, ovarian	32617	3582	MONDO	hereditary breast ovarian cancer syndrome	name
+neoplasm, ovarian	35726	2481	MONDO	ovarian neuroendocrine neoplasm	name
+neoplasm, ovarian	35731	21144	MONDO	ovarian clear cell tumor	name
+neoplasm, ovarian	35732	18364	MONDO	malignant epithelial tumor of ovary	name
+neoplasm, ovarian	35792	21068	MONDO	ovarian neoplasm	name
+neoplasm, ovarian	36618	2229	MONDO	ovarian epithelial tumor	name
+neoplasm, ovarian	36824	5140	MONDO	ovarian carcinoma	name
+neoplasm, ovarian	36901	2370	MONDO	ovarian Brenner tumor	name
+neoplasm, ovarian	37027	11366	MONDO	ovarian germ cell tumor	name
+neoplasm, ovarian	37049	646	MONDO	ovarian benign neoplasm	name
+neoplasm, ovarian	37082	18171	MONDO	malignant germ cell tumor of ovary	name
+neoplasm, ovarian	37109	3408	MONDO	ovarian primitive germ cell tumor	name
+neoplasm, ovarian	37113	3495	MONDO	ovarian squamous cell neoplasm	name
+neoplasm, ovarian	37150	16096	MONDO	malignant non-dysgerminomatous germ cell tumor of ovary	name
+neoplasm, ovarian	37152	16248	MONDO	familial ovarian cancer	name
+neoplasm, ovarian	37229	6344	MONDO	ovarian yolk sac tumor	name
+neoplasm, ovarian	37230	3760	MONDO	pediatric ovarian germ cell tumor	name
+neoplasm, ovarian	37252	3812	MONDO	ovarian endometrial cancer	name
+neoplasm, ovarian	37278	24282	MONDO	mucinous ovarian cancer	name
+neoplasm, ovarian	37295	3813	MONDO	ovarian papillary tumor	name
+neoplasm, ovarian	37316	548	MONDO	ovarian clear cell cancer	name
+neoplasm, ovarian	37365	3811	MONDO	ovarian seromucinous tumor	name
+neoplasm, ovarian	37466	3795	MONDO	ovarian small cell carcinoma	name
+neoplasm, ovarian	37503	3581	MONDO	ovarian embryonal carcinoma	name
+neoplasm, ovarian	37711	24885	MONDO	malignant ovarian serous tumor	name
+neoplasm, ovarian	37968	24387	MONDO	benign ovarian sex cord-stromal tumor	name
+neoplasm, ovarian	39447	18365	MONDO	malignant non-epithelial tumor of ovary	name
+neoplasm, ovarian	39448	21657	MONDO	ovarian sex cord-stromal tumor	name
+neoplasm, ovarian	39602	23283	MONDO	ovarian granulosa cell tumor	name
+neoplasm, ovarian	39603	18172	MONDO	malignant sex cord stromal tumor of ovary	name
+neoplasm, ovarian	39604	36595	MONDO	ovarian Sertoli-Leydig cell tumor	name
+neoplasm, ovarian	39615	16093	MONDO	borderline epithelial tumor of ovary	name
+neoplasm, ovarian	39616	37255	MONDO	ovarian serous tumor	name
+neoplasm, ovarian	39731	3756	MONDO	ovarian mucinous neoplasm	name
+neoplasm, ovarian	39788	20807	MONDO	ovarian sertoli-stromal cell tumor	name
+neoplasm, ovarian	83817	16249	MONDO	hereditary site-specific ovarian cancer syndrome	name
+neoplasm, ovarian	83819	20538	MONDO	malignant dysgerminomatous germ cell tumor of ovary	name
+neoplasm, ovarian	83820	20541	MONDO	maligant granulosa cell tumor of ovary	name
+neoplasm, ovarian	83821	20542	MONDO	malignant Sertoli-Leydig cell tumor of ovary	name
+neoplasm, ovarian	83822	20543	MONDO	theca steroid-producing cell malignant tumor of ovary, not further specified	name
+neoplasm, ovarian	94862	6477	MONDO	undifferentiated ovarian carcinoma	name
+neoplasm, ovarian	95861	2230	MONDO	ovarian Wilms tumor	name
+neoplasm, ovarian	96039	2920	MONDO	malignant ovarian Brenner tumor	name
+neoplasm, ovarian	96100	3049	MONDO	ovarian large-cell neuroendocrine carcinoma	name
+neoplasm, ovarian	96188	3312	MONDO	ovarian endometrioid stromal and related neoplasms	name
+neoplasm, ovarian	96260	3494	MONDO	ovarian squamous cell carcinoma	name
+neoplasm, ovarian	96357	3710	MONDO	ovarian mixed germ cell neoplasm	name
+neoplasm, ovarian	96381	3759	MONDO	childhood ovarian yolk sac tumor	name
+neoplasm, ovarian	96451	3905	MONDO	ovarian yolk sac tumor, glandular pattern	name
+neoplasm, ovarian	96452	3906	MONDO	ovarian yolk sac tumor, hepatoid pattern	name
+neoplasm, ovarian	96453	3907	MONDO	ovarian yolk sac tumor, polyvesicular vitelline pattern	name
+neoplasm, ovarian	96515	4031	MONDO	ovary mixed epithelial carcinoma	name
+neoplasm, ovarian	96516	4032	MONDO	ovarian seromucinous carcinoma	name
+neoplasm, ovarian	96517	4033	MONDO	familial ovarian carcinoma	name
+neoplasm, ovarian	96698	4318	MONDO	pulmonary type ovarian small cell carcinoma	name
+neoplasm, ovarian	96699	4319	MONDO	hypercalcemic type ovarian small cell carcinoma	name
+neoplasm, ovarian	96777	4441	MONDO	childhood ovarian embryonal carcinoma	name
+neoplasm, ovarian	97354	6339	MONDO	ovarian microcystic stromal tumor	name
+neoplasm, ovarian	97355	6343	MONDO	ovarian transitional cell carcinoma	name
+neoplasm, ovarian	97825	11931	MONDO	ovarian cancer, susceptibility to, 1	name
+neoplasm, ovarian	98886	20662	MONDO	borderline ovarian serous tumor	name
+neoplasm, ovarian	99709	36915	MONDO	benign ovarian mucinous tumor	name
+triple negative breast neoplasms	37655	5494	MONDO	triple-negative breast carcinoma	name
+carcinoma, endometrioid	36945	3031	MONDO	endometrioid stromal and related neoplasms of the cervix	name
+carcinoma, endometrioid	37039	37742	MONDO	endometrioid stromal and related neoplasms	name
+carcinoma, endometrioid	37040	3314	MONDO	endometrioid stromal and related neoplasms of the vagina	name
+carcinoma, endometrioid	37258	2480	MONDO	endometrioid tumor	name
+carcinoma, endometrioid	96188	3312	MONDO	ovarian endometrioid stromal and related neoplasms	name
+carcinoma, endometrioid	97008	4961	MONDO	stage I endometrioid carcinoma	name
+carcinoma, endometrioid	97009	4962	MONDO	stage II endometrioid carcinoma	name
+carcinoma, endometrioid	99019	21576	MONDO	fallopian tube endometrioid tumor	name
+endometrial hyperplasia	83957	41161_6169_6410_6193	MONDO_grouped	endometrial hyperplasia	name
+endometrial hyperplasia	94809	6096	MONDO	atypical endometrial hyperplasia	name
+vulvar neoplasms	35776	643_21049_2198	MONDO_grouped	vulvar neoplasm	name
+vulvar neoplasms	36196	1528	MONDO	vulva cancer	name
+vulvar neoplasms	36294	5215	MONDO	vulvar carcinoma	name
+vulvar neoplasms	36553	2195	MONDO	vulvar squamous neoplasm	name
+vulvar neoplasms	36828	24609	MONDO	vulvar squamous cell carcinoma	name
+vulvar neoplasms	37392	56816	MONDO	vulvar neuroendocrine carcinoma	name
+vulvar neoplasms	39612	20650	MONDO	germ cell tumor of the vulva	name
+vulvar neoplasms	95849	2199	MONDO	benign mixed tumor of the vulva	name
+vulvar neoplasms	95990	2758	MONDO	vulva verrucous carcinoma	name
+vulvar neoplasms	96059	2955	MONDO	vulva basal cell carcinoma	name
+vulvar neoplasms	96159	3253	MONDO	vulvar granular cell tumor	name
+vulvar neoplasms	96322	3636	MONDO	vulvar sebaceous carcinoma	name
+vulvar neoplasms	96549	4090	MONDO	vulvar basaloid squamous cell carcinoma	name
+vulvar neoplasms	96616	4199	MONDO	vulvar keratinizing squamous cell carcinoma	name
+vulvar neoplasms	96625	4212	MONDO	vulvar keratoacanthoma-like carcinoma	name
+vulvar neoplasms	96626	4213	MONDO	vulvar non-keratinizing squamous cell carcinoma	name
+vulvar neoplasms	97039	5198_6274	MONDO_grouped	vulvar intraepithelial neoplasia	name
+vulvar neoplasms	98880	20651	MONDO	mixed germ cell tumor of vulva	name
+polycystic ovary syndrome	30756	8487	MONDO	polycystic ovary syndrome	name
+uterine cervical neoplasm	31107	2974	MONDO	cervical cancer	name
+uterine cervical neoplasm	35791	21230_632_42487	MONDO_grouped	uterine cervix neoplasm	name
+uterine cervical neoplasm	36665	5131	MONDO	cervical carcinoma	name
+uterine cervical neoplasm	36830	6143	MONDO	cervical squamous cell carcinoma	name
+uterine cervical neoplasm	36831	16285	MONDO	papillary carcinoma of the cervix uteri	name
+uterine cervical neoplasm	36887	16277	MONDO	malignant mixed epithelial and mesenchymal tumor of cervix uteri	name
+uterine cervical neoplasm	36945	3031	MONDO	endometrioid stromal and related neoplasms of the cervix	name
+uterine cervical neoplasm	37102	644	MONDO	cervical benign neoplasm	name
+uterine cervical neoplasm	37536	6134	MONDO	cervical adenosquamous carcinoma	name
+uterine cervical neoplasm	37928	16286	MONDO	adenoid cystic carcinoma of the cervix uteri	name
+uterine cervical neoplasm	94981	22394_42491	MONDO_grouped	cervical intraepithelial neoplasia	name
+uterine cervical neoplasm	95992	2761	MONDO	cervical verrucous carcinoma	name
+uterine cervical neoplasm	96547	4088	MONDO	cervical basaloid carcinoma	name
+uterine cervical neoplasm	96645	4239	MONDO	cervical keratinizing squamous cell carcinoma	name
+uterine cervical neoplasm	96680	4296	MONDO	cervical lymphoepithelioma-like carcinoma	name
+uterine cervical neoplasm	96848	4542	MONDO	cervical adenosquamous carcinoma, glassy cell variant	name
+uterine cervical neoplasm	96855	4552	MONDO	microinvasive cervical squamous cell carcinoma	name
+uterine cervical neoplasm	97263	6132	MONDO	cervical adenoid basal carcinoma	name
+uterine cervical neoplasm	97264	6133	MONDO	cervical adenoid cystic carcinoma	name
+uterine cervical neoplasm	97265	6137	MONDO	cervical intraepithelial neoplasia grade 2/3	name
+uterine cervical neoplasm	97266	6138	MONDO	cervical large cell neuroendocrine carcinoma	name
+uterine cervical neoplasm	97270	6142	MONDO	cervical small cell carcinoma	name
+uterine cervical neoplasm	97271	6144	MONDO	cervical Wilms tumor	name
+uterine cervical neoplasm	98086	16276	MONDO	high-grade neuroendocrine carcinoma of the cervix uteri	name
+uterine cervical neoplasm	98089	16284	MONDO	primitive neuroectodermal tumor of the cervix uteri	name
+uterine cervical neoplasm	98090	16287	MONDO	adenoid basal carcinoma of the cervix uteri	name
+uterine cervical neoplasm	98091	16289	MONDO	malignant germ cell tumor of cervix uteri	name
+endometriosis	29061	10888	MONDO	endometriosis of uterus	name
+endometriosis	30043	7541	MONDO	endometriosis, susceptibility to, 1	name
+endometriosis	33680	5133	MONDO	endometriosis (disease)	name
+endometriosis	94644	6337	MONDO	ovarian endometriosis	name
+endometriosis	95469	1282	MONDO	fallopian tube endometriosis	name
+endometriosis	95470	1284	MONDO	endometriosis of intestine	name
+endometriosis	95471	1285	MONDO	endometriosis of pelvic peritoneum	name
+endometriosis	95472	1287	MONDO	endometriosis in cutaneous scar	name
+endometriosis	95473	1288	MONDO	endometriosis of rectovaginal septum and vagina	name
+endometriosis	95973	2706	MONDO	cervix endometriosis	name
+fallopian tube neoplasms	36533	21092_645	MONDO_grouped	fallopian tube neoplasm	name
+fallopian tube neoplasms	36534	2158	MONDO	fallopian tube cancer	name
+fallopian tube neoplasms	36820	2745	MONDO	fallopian tube mucinous tumor	name
+fallopian tube neoplasms	36821	6206	MONDO	fallopian tube carcinoma	name
+fallopian tube neoplasms	37122	3392	MONDO	fallopian tube germ cell tumor	name
+fallopian tube neoplasms	96013	2833	MONDO	fallopian tube transitional cell carcinoma	name
+fallopian tube neoplasms	96196	3328	MONDO	fallopian tube adenomatoid tumor	name
+fallopian tube neoplasms	96264	3503	MONDO	fallopian tube squamous cell carcinoma	name
+fallopian tube neoplasms	96596	4166	MONDO	hereditary fallopian tube carcinoma	name
+fallopian tube neoplasms	96942	4792	MONDO	cancer of isthmus of fallopian tube	name
+fallopian tube neoplasms	99019	21576	MONDO	fallopian tube endometrioid tumor	name
+endometritis	36954	24279_4265_918	MONDO_grouped	endometritis	name
+endometritis	84048	4264	MONDO	acute gonococcal endometritis	name
+endometritis	96101	3051	MONDO	non specific chronic endometritis	name
+endometritis	96102	3052	MONDO	granulomatous endometritis	name
+adnexitis					unmatched
+ovarian diseases	28927	2697	MONDO	ovarian gonadoblastoma (disease)	name
+ovarian diseases	31042	8168	MONDO	ovarian fibroma (disease)	name
+ovarian diseases	33560	3282	MONDO	ovarian cyst (disease)	name
+ovarian diseases	36424	5558	MONDO	ovarian disease	name
+uterine diseases	35683	2654	MONDO	uterine disease	name
+uterine diseases	36038	45043	MONDO	disease of uterine broad ligament	name
+uterine diseases	38089	1786	MONDO	uterine inflammatory disease	name
+uterine diseases	96311	3611	MONDO	uterine ligament papillary cystadenoma associated with von Hippel-Lindau disease	name
+breast diseases	35835	2657	MONDO	breast disease	name
+breast diseases	36735	5219	MONDO	breast fibrocystic disease	name
+hemorrhage, uterine					unmatched
+vulvar diseases	36270	2187	MONDO	vulvar disease	name
+vulvar diseases	94613	2205	MONDO	vulvar melanoma (disease)	name
+uterine cervical incompetence	97125	5698	MONDO	cervical incompetence	name
+dysplasia, cervical	39706	6736	MONDO	dysplasia of cervix	name
+dysplasia, cervical	94981	22394_42491	MONDO_grouped	cervical intraepithelial neoplasia	name
+dysplasia, cervical	97265	6137	MONDO	cervical intraepithelial neoplasia grade 2/3	name
+carcinoma, ovarian epithelial	35732	18364	MONDO	malignant epithelial tumor of ovary	name
+carcinoma, ovarian epithelial	36618	2229	MONDO	ovarian epithelial tumor	name
+carcinoma, ovarian epithelial	39447	18365	MONDO	malignant non-epithelial tumor of ovary	name
+carcinoma, ovarian epithelial	39615	16093	MONDO	borderline epithelial tumor of ovary	name
+carcinoma, ovarian epithelial	96515	4031	MONDO	ovary mixed epithelial carcinoma	name
+cervix diseases	35837	2256	MONDO	cervix disease	name
+adnexal diseases					unmatched
