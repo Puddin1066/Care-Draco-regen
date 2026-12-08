@@ -1,0 +1,26 @@
+{
+  "candidates": [
+    {
+      "indication": "Alcohol use disorder",
+      "drugs": [
+        {
+          "id": "ondansetron"
+        },
+        {
+          "id": "topiramate"
+        }
+      ],
+      "lanes": [
+        "human"
+      ],
+      "clinical": {},
+      "mechanism": {
+        "kind": "experimental_pair_response",
+        "context": "Published animal alcohol-consumption and relapse models; human results not located",
+        "sources": [
+          "https://pubmed.ncbi.nlm.nih.gov/21424693/"
+        ]
+      }
+    }
+  ]
+}

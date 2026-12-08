@@ -51,5 +51,25 @@ class TestEvidenceTriage(unittest.TestCase):
             run({"candidates": [x[0], dup]})
 
 
+    def test_missing_results_preserve_research_without_qualifying(self):
+        x = row()
+        x["clinical"] = {}
+        x["mechanism"] = {"kind": "experimental_pair_response", "sources": ["paper"], "context": "animal model"}
+        y = run({"candidates": [x]})
+        self.assertEqual(y["shortlist"], [])
+        self.assertEqual(y["mechanism_queue"][0]["human_outcome"], "missing_or_unverified")
+        self.assertEqual(y["mechanism_queue"][0]["mechanism_assessment"]["level"], 2)
+
+    def test_human_harm_stays_visible_and_synergy_needs_reference(self):
+        x = row()
+        x["clinical"]["outcome"] = "harm"
+        x["mechanism"] = {"kind": "measured_interaction", "sources": ["paper"], "context": "experiment"}
+        self.assertEqual(evaluate(x)["mechanism_assessment"]["kind"], "unassessed")
+        x["mechanism"]["interaction_reference"] = "Bliss"
+        r = evaluate(x)
+        self.assertEqual(r["mechanism_assessment"]["clinical_flag"], "harm")
+        self.assertEqual(r["status"], "research")
+
 if __name__ == "__main__":
     unittest.main()
+

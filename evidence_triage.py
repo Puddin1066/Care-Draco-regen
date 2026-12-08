@@ -9,6 +9,21 @@ LANES = ("human", "foreign_registry", "pair_model")
 CORE = ("burden_verified", "no_reformulation", "not_common_offlabel", "safety_acceptable")
 LEVELS = {"controlled": 3, "comparative_rwe": 2, "noncomparative": 1}
 NO = "no"
+MECHANISM_LEVELS = {"measured_interaction": 3, "experimental_pair_response": 2, "predicted_complementarity": 1}
+
+
+def mechanism_profile(row, clinical_flag):
+    record = row.get("mechanism") or {}
+    kind = record.get("kind")
+    # An animal combination response does not establish supra-additivity.
+    if len(row["drugs"]) != 2 or not record.get("sources") or not record.get("context"):
+        return {"level": 0, "kind": "unassessed", "clinical_flag": clinical_flag}
+    level = MECHANISM_LEVELS.get(kind, 0)
+    if kind == "measured_interaction" and not record.get("interaction_reference"):
+        level, kind = 0, "unassessed"
+    return {**record, "level": level, "kind": kind if level else "unassessed",
+            "clinical_flag": clinical_flag}
+
 
 
 def evaluate(row):
@@ -34,10 +49,12 @@ def evaluate(row):
     compares = clinical.get("incremental_comparison") is True and bool(clinical.get("comparator"))
     traceable = bool(clinical.get("sources"))
     result = clinical.get("outcome")
+    human_outcome = result if exact and traceable and level else "missing_or_unverified"
     out = {"indication": row["indication"], "drugs": sorted(ids), "lanes": sorted(set(lanes)),
            "clinical": clinical, "evidence_tier": level if traceable and exact else 0,
            "model": row.get("model"), "regulatory_precedent": row.get("regulatory_precedent"),
-           "review_score": None}
+           "review_score": None, "human_outcome": human_outcome,
+           "mechanism_assessment": mechanism_profile(row, human_outcome)}
 
     def finish(status, reasons):
         return {**out, "status": status, "reasons": reasons}
@@ -81,7 +98,12 @@ def run(payload):
                             "additional_vs_human": None if lane == "human" else len(found - baseline),
                             "shortlisted_per_review_hour": len(found) * 60 / duration
                             if isinstance(duration, (int, float)) and math.isfinite(duration) and duration > 0 else None}
-    return {"shortlist": ranked, "review_queue": sorted((r for r in rows if r["status"] != "shortlist"),
+    mechanism_queue = sorted((r for r in rows if r["mechanism_assessment"]["level"] > 0),
+                             key=lambda r: (r["human_outcome"] == "harm",
+                                            r["human_outcome"] == "negative",
+                                            -r["mechanism_assessment"]["level"],
+                                            r["indication"], r["drugs"]))
+    return {"shortlist": ranked, "mechanism_queue": mechanism_queue, "review_queue": sorted((r for r in rows if r["status"] != "shortlist"),
              key=lambda r: (r["indication"], r["drugs"])), "lane_comparison": comparison}
 
 
