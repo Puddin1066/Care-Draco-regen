@@ -43,3 +43,7 @@ Proposed thin modules: regen_diseases.py (target list), repurposedrugs.py (nativ
 - Existing commands: `python bootstrap.py`, `python ingest.py`, `python rank.py evidence.csv` (after annotation). Ranking weights in existing code are provisional and must be reconciled with official criteria before use.
 - This repository was public when last checked; keep proprietary candidate rankings, evidence packages and credentials outside public Git history. No GitHub Actions assumption; prefer local or authorized runtime execution.
 
+
+## Evidence-first submission audit
+
+Use [the evidence-first pilot](docs/evidence-first-pilot.md) to review both single generics and two-drug triplets independently of their discovery scores, and compare the yield of human, foreign-registry, and pair-model lanes on matched indications.

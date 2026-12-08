@@ -1,0 +1,26 @@
+{
+  "candidates": [
+    {
+      "indication": "Symptomatic knee osteoarthritis in adults with overweight or obesity",
+      "drugs": [{"id": "metformin"}], "lanes": ["human"],
+      "clinical": {"design": "controlled", "exact_regimen_and_indication": true, "outcome": "positive",
+                   "comparator": "placebo", "endpoint": "knee pain at six months",
+                   "sources": ["https://pubmed.ncbi.nlm.nih.gov/40274279/"]}
+    },
+    {
+      "indication": "Mild Alzheimer disease",
+      "drugs": [{"id": "minocycline"}], "lanes": ["human"],
+      "clinical": {"design": "controlled", "exact_regimen_and_indication": true, "outcome": "negative",
+                   "comparator": "placebo", "endpoint": "cognitive and functional decline",
+                   "sources": ["https://pubmed.ncbi.nlm.nih.gov/31738372/"]}
+    },
+    {
+      "indication": "Diabetic nephropathy in type 2 diabetes",
+      "drugs": [{"id": "lisinopril"}, {"id": "losartan"}], "lanes": ["human"],
+      "clinical": {"design": "controlled", "exact_regimen_and_indication": true, "outcome": "harm",
+                   "comparator": "losartan plus placebo", "incremental_comparison": true,
+                   "endpoint": "renal outcome; trial stopped early for safety",
+                   "sources": ["https://pubmed.ncbi.nlm.nih.gov/24206457/"]}
+    }
+  ]
+}
