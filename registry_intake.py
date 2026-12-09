@@ -2,8 +2,8 @@
 import argparse,csv,json,hashlib,datetime,urllib.request,urllib.parse,zipfile,io,re
 from pathlib import Path
 CT="https://clinicaltrials.gov/api/v2/studies"
-OB="https://www.fda.gov/media/76860/download"
-FDA="https://www.fda.gov/media/89850/download"
+OB="https://www.fda.gov/media/76860/download?attachment="
+FDA="https://www.fda.gov/media/89850/download?attachment="
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":"CARE research/1.0"})
     with urllib.request.urlopen(req,timeout=90) as r: return r.read()
@@ -34,14 +34,19 @@ def main():
     now=datetime.datetime.now(datetime.timezone.utc).isoformat();run=out/now.replace(":","-");run.mkdir()
     m={"timestamp":now,"country":args.country,"pages_requested":args.pages,"sources":{},"studies":0,"rows":0,"status":"incomplete"}
     rows=[]
+    ob=set();fda=set();fda_errors=[]
     try:
         for name,url,local,file,sep,col in [("orange_book",OB,args.orange_book_zip,"products.txt","~","Ingredient"),("drugs_fda",FDA,args.drugs_fda_zip,"Products.txt","\t","ActiveIngredient")]:
-            data=Path(local).read_bytes() if local else get(url)
-            records=table(data,file,sep); index=ingredients(records,col)
-            if not index:raise ValueError("Empty FDA ingredient index: "+name)
-            m["sources"][name]={"source":url,"local_input":local,"sha256":hashlib.sha256(data).hexdigest(),"ingredients":len(index)}
-            if name=="orange_book":ob=index
-            else:fda=index
+            try:
+                data=Path(local).read_bytes() if local else get(url)
+                records=table(data,file,sep); index=ingredients(records,col)
+                if not index:raise ValueError("Empty FDA ingredient index: "+name)
+                m["sources"][name]={"source":url,"local_input":local,"sha256":hashlib.sha256(data).hexdigest(),"ingredients":len(index)}
+                if name=="orange_book":ob=index
+                else:fda=index
+            except Exception as exc:
+                fda_errors.append(name)
+                m["sources"][name]={"source":url,"error":str(exc)}
         token=None
         for page in range(args.pages):
             params={"query.locn":args.country,"filter.advanced":"AREA[StudyType]INTERVENTIONAL AND AREA[Phase](PHASE2 OR PHASE3)","filter.overallStatus":"COMPLETED","pageSize":100}
@@ -54,6 +59,11 @@ def main():
             token=data.get("nextPageToken")
             if not token:break
         m["status"]="bounded_sample" if token else "query_exhausted"
+        if fda_errors:
+            m["status"]="partial_fda_unavailable"
+            for row in rows:
+                if not row["fda_exact_matches"]:row["approval_review"]="unresolved_fda_source_unavailable"
+            m["fda_errors"]=fda_errors
     except Exception as e:
         m["error"]=str(e)
         raise
