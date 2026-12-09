@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-09T15:25:51.404765+00:00",
+  "country": "Japan",
+  "pages_requested": 2,
+  "sources": {
+    "orange_book": {
+      "source": "https://www.fda.gov/media/76860/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "drugs_fda": {
+      "source": "https://www.fda.gov/media/89850/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "ctgov_1": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Japan&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100",
+      "sha256": "429cd8899d6af24a583cc8bdad32dd1fcb43ea97cc3939760ee10233bb69c41e"
+    },
+    "ctgov_2": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Japan&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100&pageToken=ZVNj7o2Elu8o3lp9WsCip7LumpOQJJxuZfaj1PAW",
+      "sha256": "e52e8689da1eaf9808fc71fcf3cef428e29a07ef0b40cf6448d06ec0d1503104"
+    }
+  },
+  "studies": 200,
+  "rows": 484,
+  "status": "partial_fda_unavailable",
+  "fda_errors": [
+    "orange_book",
+    "drugs_fda"
+  ]
+}

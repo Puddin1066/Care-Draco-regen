@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-09T15:25:52.711747+00:00",
+  "country": "China",
+  "pages_requested": 2,
+  "sources": {
+    "orange_book": {
+      "source": "https://www.fda.gov/media/76860/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "drugs_fda": {
+      "source": "https://www.fda.gov/media/89850/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "ctgov_1": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=China&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100",
+      "sha256": "3bd1a5a42742058d1e6b7fbc98cf3eb2d25cff5bff87f19ad7622abc812fc42d"
+    },
+    "ctgov_2": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=China&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100&pageToken=ZVNj7o2Elu8o3lp9WsCip7LumpOQJJxnYvGm1fg",
+      "sha256": "32ffce2640129b12598553c90d268a880d1330bb46ab2a8c445dec9f16b4369e"
+    }
+  },
+  "studies": 200,
+  "rows": 366,
+  "status": "partial_fda_unavailable",
+  "fda_errors": [
+    "orange_book",
+    "drugs_fda"
+  ]
+}

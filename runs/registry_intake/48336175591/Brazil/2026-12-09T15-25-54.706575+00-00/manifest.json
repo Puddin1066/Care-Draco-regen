@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-09T15:25:54.706575+00:00",
+  "country": "Brazil",
+  "pages_requested": 2,
+  "sources": {
+    "orange_book": {
+      "source": "https://www.fda.gov/media/76860/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "drugs_fda": {
+      "source": "https://www.fda.gov/media/89850/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "ctgov_1": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Brazil&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100",
+      "sha256": "ecd096af88d9d199d0031c6af682e509099e742763be1475c928d80cf75e0010"
+    },
+    "ctgov_2": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Brazil&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100&pageToken=ZVNj7o2Elu8o3lp9WsCip7LumpOQJJxuY_Ci1fMW",
+      "sha256": "c5a3ae633f7dbab3f602128cc864a13f15abc273ea6fc20b29b54a4e2f9ea170"
+    }
+  },
+  "studies": 200,
+  "rows": 412,
+  "status": "partial_fda_unavailable",
+  "fda_errors": [
+    "orange_book",
+    "drugs_fda"
+  ]
+}

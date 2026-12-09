@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-09T15:25:53.585254+00:00",
+  "country": "Germany",
+  "pages_requested": 2,
+  "sources": {
+    "orange_book": {
+      "source": "https://www.fda.gov/media/76860/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "drugs_fda": {
+      "source": "https://www.fda.gov/media/89850/download?attachment=",
+      "error": "HTTP Error 404: Not Found"
+    },
+    "ctgov_1": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Germany&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100",
+      "sha256": "c6bde34fd68ddea68ac46b11e435e6c70f8645b8765dcd096245cc75eeff44cd"
+    },
+    "ctgov_2": {
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Germany&filter.advanced=AREA%5BStudyType%5DINTERVENTIONAL+AND+AREA%5BPhase%5D%28PHASE2+OR+PHASE3%29&filter.overallStatus=COMPLETED&pageSize=100&pageToken=ZVNj7o2Elu8o3lp9WsCip7LumpOQJJxqZfeh3vg",
+      "sha256": "8f19698163695a7eea316125d060840807a648bde722a9226e66dbb89ef650b0"
+    }
+  },
+  "studies": 200,
+  "rows": 419,
+  "status": "partial_fda_unavailable",
+  "fda_errors": [
+    "orange_book",
+    "drugs_fda"
+  ]
+}
