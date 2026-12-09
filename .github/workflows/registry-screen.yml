@@ -1,0 +1,47 @@
+name: CARE registry screening
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/registry-screen.yml'
+permissions:
+  contents: write
+concurrency:
+  group: care-registry-screen
+  cancel-in-progress: false
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test screening logic
+        run: python -m unittest test_registry_intake -v
+      - name: Retrieve and screen international trials
+        id: screen
+        shell: bash
+        run: |
+          set +e
+          rc=0
+          for country in Japan China Germany Brazil India; do
+            python registry_intake.py --country "$country" --pages 2 --out "runs/registry_intake/$GITHUB_RUN_ID/$country" || rc=1
+          done
+          exit "$rc"
+      - name: Persist outputs and failure manifests
+        if: always()
+        shell: bash
+        run: |
+          if [ ! -d "runs/registry_intake/$GITHUB_RUN_ID" ]; then
+            echo "No screening outputs created"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "runs/registry_intake/$GITHUB_RUN_ID"
+          git commit -m "Persist CARE registry screen $GITHUB_RUN_ID" || exit 1
+          git pull --rebase origin main
+          git push origin HEAD:main
