@@ -1,0 +1,33 @@
+name: RePairDB original deposit acquisition
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/repairdb-acquire.yml'
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire original deposit (no execution)
+        run: python3 reproductions/repairdb/acquire.py
+      - name: Preserve downloaded originals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repairdb-originals
+          path: reproductions/repairdb/upstream/
+          if-no-files-found: warn
+      - name: Persist acquisition report
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reproductions/repairdb/acquisition_report.json
+          git commit -m "Record RePairDB acquisition ${GITHUB_RUN_ID}"
+          git pull --rebase origin main
+          git push origin HEAD:main
