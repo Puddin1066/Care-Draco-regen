@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/registry-screen.yml'
+      - 'registry_intake.py'
+      - 'test_registry_intake.py'
 permissions:
   contents: write
 concurrency:
