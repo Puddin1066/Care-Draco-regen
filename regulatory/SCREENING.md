@@ -18,3 +18,19 @@ This initial cohort is standalone FDA Orange Book ANDA records × RePairDB. The 
 The private reviews file adds dated, pre-cutoff evidence by gate (`regulatory/eligibility.py`), not evidence inferred from registry status, computational scores or an absence of reported failures. Judge clinically meaningful results rather than statistical significance alone. The ranked file contains at most 20 passing records. To be ranked an all-gates-pass record additionally needs a linked attributable trial and sourced cost-to-proof-of-concept, clinical-evidence and unmet-need inputs. Ranking order: lowest estimated base cost first, then higher evidence grade, higher unmet-need grade, then stable ID tie-break. No model score offsets a failed gate. A predicted feasible candidate is not FDA-authorized.
 
 The initial pass processed 42,442 matched pairs, incorporating two source-reviewed aliases. Only five pairs had manual evidence adjudication. One was excluded and none were rankable. That is not a negative outcome for the other 42,437 pairs. The international approval and combination cohorts still require label and formulation adjudication before this can be considered a complete three-cohort screen. Do not commit the private reviews, decisions or rankings.
+
+## Foreign product cohorts
+
+With the source DPD/FDA inventory, official France BDPM tables and centralized EMA medicine JSON downloaded and verified, generate a foreign product queue:
+
+```sh
+python -m regulatory.foreign_cohorts --inventory "$WORK/inventory.jsonl" \
+  --fr "$WORK/fr-bdpm" --ema "$WORK/ema-central.json" --labels "$WORK/foreign-labels.json" \
+  --date 2026-12-10 --out "$WORK/foreign"
+python -m regulatory.foreign_trial_link --products "$WORK/foreign/foreign-queue.jsonl" \
+  --links "$WORK/foreign-links.jsonl" --out "$WORK/foreign-pairs.jsonl"
+```
+
+Foreign labels use source, id, label_url, verified_on and configuration (single, fixed_multi_active, or copack). A clinical link requires a verified label configuration, exact proposed indication (indication_id), source product identifier (source and product_id), attributable_trial_ids, verified_on and a primary regimen_source. Append the linked records to the ANDA pair JSONL before running the common screen; each adjudication record uses its source-qualified drug_id and indication ID. Do not infer clinical support from an authorization record. A U.S. ingredient set match is not formulation or indication equivalence; no name match is not proof of never-approved. The filter uses France's active-substance entries, not therapeutic fraction entries, and rejects a co-pack from the fixed-dose lane even when regulators list more than one active.
+
+The first combined test loaded 26,717 foreign source product records, not unique assets. Four labels were reviewed as controls; two foreign product–indication pairs were independently linked to trials and fed into the same gates as the 42,442 U.S. pairs. Overall seven received source adjudications, two were excluded and zero were rankable. Unreviewed product records remain in the private queue instead of being treated as candidates or known FDA gaps. Coverage is still partial.

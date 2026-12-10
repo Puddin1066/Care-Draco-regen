@@ -63,7 +63,7 @@ def screen(pairs, reviews, cutoff):
         dec = classify({"id":list(k), "adjudication":review.get("adjudication",{})},cutoff)
         result = {"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
                   "failed_gates":dec["failed_gates"],"fda_authorization":dec["fda_authorization"],
-                  "review_present":k in indexed}
+                  "review_present":k in indexed,"cohort":pair.get("cohort","us_anda_repurposing")}
         if dec["state"] == "predicted_phase_ii_feasibility_not_fda_authorization":
             values = grade(review, cutoff)
             if values is None or not pair["attributable_trial_ids"]:
@@ -93,7 +93,8 @@ def main():
     (out/"top-20.json").write_text(json.dumps(ranked[:20],sort_keys=True,indent=2)+"\n")
     result = {"pairs":len(decisions),"reviewed":sum(d["review_present"] for d in decisions),
               "statuses":dict(collections.Counter(d["state"] for d in decisions)),
-              "rankable":len(ranked),"feature_cutoff":args.as_of.isoformat(),"cohort":"standalone US ANDAs x RePairDB"}
+              "rankable":len(ranked),"feature_cutoff":args.as_of.isoformat(),
+              "cohort_totals":dict(collections.Counter(d["cohort"] for d in decisions))}
     (out/"counts.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
     print(json.dumps(result,sort_keys=True))
 
