@@ -173,3 +173,28 @@ primary data prioritizes reading; it is neither positive nor negative by
 itself. Missing registry snapshots and uncertain condition mappings remain
 unresolved. No candidate identities or private assessment outputs belong
 on the public repository.
+
+### Trial feasibility and execution gates
+
+Run `python -m regulatory.trial_plan --reviews <private-scoped-evidence.jsonl> --as-of YYYY-MM-DD --out <new-private-directory>`.
+Facts cannot be borrowed from another drug, dose form or population. The
+planner can stop the current scope, wait for a matching trial, review
+existing data, identify an exposure/safety bridge, or move to a protocol
+concept. It does not approve enrollment, place orders, or contact sites.
+
+For low-capital planning, submit scoped readout options with measurement
+type, role, clinical fit and dated evidence. Patient-relevant outcomes and
+surrogates independently accepted for that decision can be primary options.
+An exploratory blood or imaging result is not a shortcut to a clinical
+benefit claim. Readout burden is ordinal, not a cost estimate: confirm
+sites, adherence, duration, qualified assay logistics, and real quotes.
+The sample-size helper is an illustrative equal-allocation, continuous
+parallel-superiority normal approximation with sourced threshold, SD,
+two-sided alpha, power and attrition, not a validated SAP. For crossover,
+event, time-to-event, clustered, repeated-measures or adaptive designs,
+use an appropriate independent biostatistical design and analysis.
+Budget output requires sourced fixed and per-participant costs and stated
+contingency; no invented inputs. Keep sponsor/regulatory status and ethics,
+supply, safety, site and financing work packages separate from design.
+See FDA's [IND exemption criteria](https://www.fda.gov/drugs/investigational-new-drug-ind-application/ind-application-procedures-exemptions-ind-requirements)
+and [ICH development guidance links](https://www.fda.gov/drugs/guidances-drugs/guidance-documents-rare-disease-drug-development).
