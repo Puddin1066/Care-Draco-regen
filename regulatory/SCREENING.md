@@ -121,3 +121,19 @@ No route, forecast, or decision changes eligibility. Precedent links guide
 review and are not legal opinions. Distinguish broad known use from a
 novel narrow scope; a published broad use is not automatically disclosure
 of every later formulation or patient selection.
+
+### Define candidate product and proposed use
+
+Run `python -m regulatory.product_scope --pairs <private-jsonl> --orange-book <frozen-zip> --foreign-controls <reviewed-controls-json> --registry <trial-snapshot-directory> --reviews <private-reviews-jsonl> --as-of YYYY-MM-DD --out <new-private-directory>`. Repeat `--registry` for multiple source snapshots. The run outputs a compressed JSONL (one record per supplied pair) and a hashed manifest.
+
+Each record preserves the proposed use, attributable registry IDs, U.S.
+ANDA dosage-form/route alternatives with strengths and application/product
+references, exact foreign-label product where available, and any separate
+curated scope. No arbitrary strength or route is chosen when options compete.
+Match registry drug and indication names exactly and retain the actual trial
+description; a registry match is not an efficacy finding, proof of the
+studied formulation, or authorization. An ontology concept without an
+attributable trial is not promoted to a clinical indication. Never feed
+these draft scopes into eligibility as verified facts. Check route,
+formulation, population and regimen against the exact study and label before
+claim-level review. Keep full inventories with candidate identities private.
