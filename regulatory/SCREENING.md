@@ -141,3 +141,19 @@ claim-level review. Keep full inventories with candidate identities private.
 ### Verify registered intervention and control assignments
 
 Run `python -m regulatory.arm_review --scopes <scope-output.jsonl.gz> --registry <pinned-trial-snapshot> --as-of YYYY-MM-DD --out <new-private-directory>`. Repeat the registry argument for additional snapshots. The audit emits one row per candidate–study link for which a pinned record was retrieved. It requires matching intervention and arm cross-references, accepts an ordinary trailing strength suffix in exact drug names, and separates coassigned treatments, comparator-only exposure, a different registered condition, and unresolved roles. It retains trial eligibility, primary endpoints and arm descriptions. Registry arm links are not outcome adjudication, exact FDA product bridging or treatment advice.
+
+### ReGen challenge lens (separate from CARE commercial ranking)
+
+`regulatory.regen_judge.evaluate(record, cutoff)` evaluates CARE's conservative
+interpretation of the [NIH announcement](https://www.nih.gov/challenges/repurposing-generic-regen-drugs-evidence-package-challenge)
+and [challenge FAQ](https://regendrugschallenge.org/faqs/), not NIH numerical
+weights or an official ruling. Every gate and axis needs an exact matching
+product/use scope, public source, verification and date. A failed gate
+precludes ranking. Missing evidence remains unknown. For combinations, only
+mark the generic, protection and existing-formulation gates passed if each
+ingredient and the exact regimen satisfy the relevant rules; assess human
+efficacy of the combination, not evidence for the ingredients in isolation.
+Validate off-label prevalence separately from whether the use is cited in
+a guideline. Do not read a registry arm match as a positive human result.
+For unpublished or speculative findings, separately review NIH disclosure
+terms before any registration or submission.
