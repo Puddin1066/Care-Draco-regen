@@ -157,3 +157,19 @@ Validate off-label prevalence separately from whether the use is cited in
 a guideline. Do not read a registry arm match as a positive human result.
 For unpublished or speculative findings, separately review NIH disclosure
 terms before any registration or submission.
+
+### Apply the ReGen screen to the frozen pool
+
+Run `python -m regulatory.regen_pool --scopes <product-output.jsonl.gz> --arm-audit <arm-output.jsonl.gz> --orange-book <frozen-zip> --trial-results <verified-results.jsonl> --reviewed <optional-private-keyed-overlays.jsonl> --as-of YYYY-MM-DD --out <new-private-directory>`.
+Repeat the results argument for additional snapshots. Each manual overlay
+contains a unique `candidate_key` and a scoped `evidence` object for the
+ReGen rubric. The original scope is preserved if a clinical proposal is
+narrower than the source disease anchor. The output contains a row per
+pair and a separate deterministic evidence-review queue, not a prize rank.
+Exact matches to a conservative subset of NIH priority names can satisfy
+the burden gate. Orange Book listings are context flags, not a decision
+on patent or exclusivity applicability. A randomized arm match with posted
+primary data prioritizes reading; it is neither positive nor negative by
+itself. Missing registry snapshots and uncertain condition mappings remain
+unresolved. No candidate identities or private assessment outputs belong
+on the public repository.
