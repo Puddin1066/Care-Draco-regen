@@ -67,3 +67,27 @@ that same product path. The screen emits all scoped paths, including potential
 alternatives and what remains unverified. It ranks only candidates with a
 supported path and all the existing clinical, safety, regulatory and cost gates.
 FTO remains separate. Missing signal records are unassessed, not failed.
+
+### Protection strategy and U.S. Orange Book context
+
+Add `--orange-book /path/to/pinned-orange-book.zip` to the ranking command.
+The decisions include a separate protection strategy, never a grant, FTO
+opinion, or eligibility override. The ZIP hash identifies the snapshot; use
+a snapshot available at your cutoff for retrospective work (a current ZIP
+does not reconstruct historic listing, expiry, or delisting). The inventory
+uses exact ingredient-string matching against the Orange Book, including
+discontinued products, joining patent and exclusivity rows by application
+type, application number and product number. An unmatched name does not
+establish that the active moiety was never approved. Listing counts do not
+establish an active claim or that it covers the proposed product or use.
+
+Supply private curated `protection_scope` and `protection_facts` in the
+review JSONL. Each fact needs the exact matching `scope`, `fact` (a name
+listed in `RULES` in protection_strategy.py), `verified: true`,
+`available_on`, and a nonempty list of HTTPS `sources`. Check that proposed
+benefits and evidence apply to the intended formulation, route, and
+population. Conflicting facts are called out, not scored away. Do not
+treat an unassessed lane as feasible. Record patent claim scope and legal
+status, alternate products/labels, approval and commercial outcomes in the
+precedent ledger separately. Published clinical data and FDA approval are
+not evidence of patent scope or sustainable pricing.

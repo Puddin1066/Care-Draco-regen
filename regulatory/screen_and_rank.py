@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from .eligibility import classify
 from .defensibility import assess
+from .protection_strategy import evaluate, orange_book
 from .inventory import private_destination
 
 
@@ -46,7 +47,7 @@ def grade(review, cutoff):
     return output
 
 
-def screen(pairs, reviews, cutoff):
+def screen(pairs, reviews, cutoff, protection_context=None):
     indexed = {}
     for row in reviews:
         k = key(row)
@@ -63,7 +64,7 @@ def screen(pairs, reviews, cutoff):
         review = indexed.get(k, {})
         dec = classify({"id":list(k), "adjudication":review.get("adjudication",{})},cutoff)
         defense = assess(review, cutoff)
-        result = {"defensibility":defense,"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
+        result = {"defensibility":defense, "protection_strategy":evaluate(pair,review,cutoff,protection_context),"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
                   "failed_gates":dec["failed_gates"],"fda_authorization":dec["fda_authorization"],
                   "review_present":k in indexed,"cohort":pair.get("cohort","us_anda_repurposing")}
         if dec["state"] == "predicted_phase_ii_feasibility_not_fda_authorization":
@@ -87,9 +88,11 @@ def main():
     p.add_argument("--reviews",type=Path,required=True)
     p.add_argument("--as-of",type=date.fromisoformat,required=True)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--orange-book", type=Path, help="Pinned FDA Orange Book ZIP; contextual signals only")
     args = p.parse_args()
     out = private_destination(args.out)
-    decisions, ranked = screen(read_jsonl(args.pairs),read_jsonl(args.reviews),args.as_of)
+    decisions, ranked = screen(read_jsonl(args.pairs),read_jsonl(args.reviews),args.as_of,
+                               orange_book(args.orange_book,args.as_of) if args.orange_book else None)
     out.mkdir(mode=0o700,parents=True,exist_ok=False)
     with (out/"decisions.jsonl").open("w") as f:
         for row in decisions:
