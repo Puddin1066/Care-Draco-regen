@@ -4,6 +4,8 @@ import collections
 import csv
 import hashlib
 import io
+import itertools
+import re
 import json
 from pathlib import Path
 
@@ -11,6 +13,50 @@ from .inventory import ingredient_key, norm, private_destination, write_jsonl
 
 BDPM = "https://base-donnees-publique.medicaments.gouv.fr/download/file/"
 EMA = "https://www.ema.europa.eu/en/documents/report/medicines-output-medicines_json-report_en.json"
+
+ARTICLE57 = "https://www.ema.europa.eu/en/documents/other/article-57-product-data_en.xlsx"
+
+
+def load_article57(path):
+    from openpyxl import load_workbook
+
+    with path.open("rb") as f:
+        sha = hashlib.file_digest(f, "sha256").hexdigest()
+    book = load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = enumerate(book["Art57 product data"].iter_rows(max_col=4, values_only=True), 1)
+        snapshot = revision = None
+        for _, cells in itertools.islice(rows, 50):
+            name, active, route, country = (str(x or "").strip() for x in cells)
+            if name.startswith("Data as present in the Article 57 database on "):
+                snapshot = re.search(r"\d{2}/\d{2}/\d{4}", name)
+            elif name.startswith("EMA/"):
+                revision = name
+            if name.startswith("Product name") and active.startswith("Active substance") and route == "Route of administration" and country == "Product authorisation country":
+                break
+        else:
+            raise ValueError("Article 57 header not found; verify source schema")
+        if not snapshot or not revision or "different pharmaceutical products" not in active:
+            raise ValueError("Article 57 revision/date or pharmaceutical-product delimiter missing")
+        dd, mm, yyyy = snapshot.group().split("/")
+        provenance = {"url": ARTICLE57, "sha256": sha, "publisher_date": f"{yyyy}-{mm}-{dd}",
+                      "revision": revision, "verification_status": "official_workbook_row"}
+        for row, cells in rows:
+            name, raw, route, country = (str(x or "").strip() for x in cells)
+            if not any((name, raw, route, country)):
+                continue
+            # Pipe separates pharmaceutical products; commas also occur in a single
+            # substance name. Keep the original whole expression for label review.
+            shape = "multi_product_expression" if "|" in raw else "ambiguous_comma_expression" if "," in raw else "single_expression" if raw else "missing"
+            has_locator = bool(name and country)
+            yield {"source": "ema_article57", "id": f"{sha[:16]}:{row}", "name": name,
+                   "country": country, "source_row": row, "source_active_text": raw,
+                   "active_expression_kind": shape, "route": route,
+                   "source_locator_complete": has_locator,
+                   "ingredients": [{"name": raw}] if shape == "single_expression" and has_locator else [],
+                   "market_status": "authorised_actual_marketing_unknown", "provenance": provenance}
+    finally:
+        book.close()
 
 
 def load_fr(path):
@@ -87,7 +133,9 @@ def screen(product, index, standalone, aliases, labels):
     label = labels.get((product["source"], product["id"]))
     matched = index.get(key, [])
     shape = label["configuration"] if label else "unknown"
-    if shape == "copack":
+    if product.get("source_locator_complete") is False:
+        state = "hold_incomplete_source_product_locator"
+    elif shape == "copack":
         state = "exclude_copack_from_fixed_combination_lane"
     elif not key:
         state = "hold_missing_or_ambiguous_active_identifier"
@@ -110,6 +158,7 @@ def main():
         p.add_argument("--"+name,type=Path,required=True)
     p.add_argument("--date",type=str,required=True)
     p.add_argument("--aliases",type=Path)
+    p.add_argument("--article57",type=Path,help="Optional official EMA Article 57 XLSX (requires openpyxl)")
     a=p.parse_args()
     aliases={}
     if a.aliases:
@@ -135,15 +184,26 @@ def main():
     ix, standalone=us_index(us,aliases)
     out=private_destination(a.out);out.mkdir(mode=0o700,parents=True,exist_ok=False)
     counts=collections.Counter()
+    article57_country_counts=collections.Counter()
+    article57_expression_counts=collections.Counter()
     def records():
-        for prod in foreign:
+        article57 = load_article57(a.article57) if a.article57 else ()
+        for prod in itertools.chain(foreign, article57):
             row=screen(prod,ix,standalone,aliases,labels)
+            if prod["source"] == "ema_article57":
+                article57_country_counts[prod["country"]] += 1
+                article57_expression_counts[prod["active_expression_kind"]] += 1
+                # Avoid duplicating the full U.S. application history for every
+                # country/brand row. The shared ingredient key can rejoin it.
+                row["fda_same_ingredient_record_count"] = len(row.pop("fda_records_with_same_ingredient_key"))
             row["extraction_date"]=a.date
             counts[(prod["source"],row["screen_state"])]+=1
             yield row
     n=write_jsonl(out/"foreign-queue.jsonl",records())
     d={"total_product_records":n,"by_source_and_state":{"|".join(k):v for k,v in counts.items()},
-       "label_controls":len(labels),"rankable":0}
+       "label_controls":len(labels),"rankable":0,
+       "article57_country_counts":dict(article57_country_counts),
+       "article57_expression_counts":dict(article57_expression_counts)}
     (out/"counts.json").write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
     print(json.dumps(d,sort_keys=True))
 

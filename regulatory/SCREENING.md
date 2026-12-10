@@ -38,3 +38,16 @@ The first combined test loaded 26,717 foreign source product records, not unique
 ## Retrieve outcome evidence for adjudication
 
 Run `python -m regulatory.trial_results --ids "$WORK/review-nct-ids.txt" --out "$WORK/trial-snapshots"` with one exact NCT identifier per line. The command queries the official registry in bounded batches, verifies IDs and retains source hashes. Use the private `results-review.jsonl` to inspect assigned arms, primary endpoint definitions and posted primary analyses; absence of a result is a publication-search task, not a negative finding. Secondary outcomes are not surfaced as primary outcomes. A listed P value, NCT citation, or an analysis field is not a finding of benefit; adjudicate matched outcomes, design, comparator and magnitude first. Cross-index by PMID when available and use an intervention/indication search as well as registry references: some primary papers do not appear under an accession-only query.
+
+### EEA national authorization coverage
+
+Add `--article57 "$WORK/ema-article57.xlsx"` to the foreign cohort command (requires
+`openpyxl`). The workbook includes national and central records, so its rows overlap
+other sources. It is an authorization list, not a census of marketed or unique
+products. The importer keeps country, original active expression, route and a
+snapshot-bound row locator. It omits contact fields. A pipe separates different
+pharmaceutical products; commas also occur within individual substance names.
+Ambiguous expressions and incomplete rows stay available for label review but
+never count as confirmed combination products. Exact name matches are triage
+only; historical U.S. approval, formulation, indication and eligibility still
+require verification.
