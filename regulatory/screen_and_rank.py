@@ -8,6 +8,7 @@ from pathlib import Path
 from .eligibility import classify
 from .defensibility import assess
 from .protection_strategy import evaluate, orange_book
+from .claim_decision import choose
 from .inventory import private_destination
 
 
@@ -64,7 +65,9 @@ def screen(pairs, reviews, cutoff, protection_context=None):
         review = indexed.get(k, {})
         dec = classify({"id":list(k), "adjudication":review.get("adjudication",{})},cutoff)
         defense = assess(review, cutoff)
-        result = {"defensibility":defense, "protection_strategy":evaluate(pair,review,cutoff,protection_context),"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
+        protection = evaluate(pair,review,cutoff,protection_context)
+        result = {"defensibility":defense, "protection_strategy":protection,
+                  "claim_decision":choose(review,defense,protection,dec,cutoff),"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
                   "failed_gates":dec["failed_gates"],"fda_authorization":dec["fda_authorization"],
                   "review_present":k in indexed,"cohort":pair.get("cohort","us_anda_repurposing")}
         if dec["state"] == "predicted_phase_ii_feasibility_not_fda_authorization":
@@ -101,6 +104,7 @@ def main():
     result = {"pairs":len(decisions),"reviewed":sum(d["review_present"] for d in decisions),
               "statuses":dict(collections.Counter(d["state"] for d in decisions)),
               "defensibility_states":dict(collections.Counter(d["defensibility"]["state"] for d in decisions)),
+              "claim_decision_states":dict(collections.Counter(d["claim_decision"]["state"] for d in decisions)),
               "rankable":len(ranked),"feature_cutoff":args.as_of.isoformat(),
               "cohort_totals":dict(collections.Counter(d["cohort"] for d in decisions))}
     (out/"counts.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")

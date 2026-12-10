@@ -91,3 +91,33 @@ treat an unassessed lane as feasible. Record patent claim scope and legal
 status, alternate products/labels, approval and commercial outcomes in the
 precedent ledger separately. Published clinical data and FDA approval are
 not evidence of patent scope or sustainable pricing.
+
+### Claim decision
+
+Each screened pair receives `claim_decision` even when no supporting
+product dossier exists yet. The algorithm does not fabricate a claim
+for such rows: it returns `needs_scope` (or the failed clinical gate).
+Once scoped, it evaluates the patent, licensing and statutory exclusivity
+lanes separately and selects the first evidence-changing diligence action:
+
+1. Failed development gate: stop the current case.
+2. Missing scope: specify the U.S. product, route, indication, population
+   and actual alternative. Keep evidence for different uses separate.
+3. Pending decision-critical controlled readout: monitor before spending.
+4. Equivalent approved presentation (even discontinued): verify rights
+   availability before rebuilding. Approval of an equivalent form for
+   another use does not establish efficacy in the target indication.
+5. A practical generic substitute weakens that scope's patent business
+   case. Unreviewed substitution is not evidence of no substitute.
+6. Advance evidence-backed hypotheses in a deterministic priority order.
+   Relative effort is an ordinal diligence stage, not a cost estimate.
+   Refer viable claim concepts to counsel only after comparative advantage
+   and substitution coverage are documented. FTO remains a separate review.
+
+Additional verified scoped facts include `controlled_readout_pending`,
+`equivalent_approved_form`, `practical_equivalent_substitute`,
+`substitution_review_no_equivalent`, and `comparative_advantage_established`.
+No route, forecast, or decision changes eligibility. Precedent links guide
+review and are not legal opinions. Distinguish broad known use from a
+novel narrow scope; a published broad use is not automatically disclosure
+of every later formulation or patient selection.
