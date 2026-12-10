@@ -51,3 +51,19 @@ Ambiguous expressions and incomplete rows stay available for label review but
 never count as confirmed combination products. Exact name matches are triage
 only; historical U.S. approval, formulation, indication and eligibility still
 require verification.
+
+## Commercial defensibility gate
+
+Candidate reviews may include a `defensibility` array. Each signal has a
+`kind` (see `regulatory/defensibility.py`), `status` (verified or hypothesis),
+`market`, `product_scope`, `comparator`, `finding`, `available_on`,
+`verified_on` and primary `sources` (HTTPS URLs). Make product scope specific to
+the proposed presentation, route and indication. Use the same comparator and
+scope to evaluate a path. Trial/data rights improve execution and do not by
+themselves qualify. Document gaps, demonstrated product advantage and buyer or
+payer preference separately; contingent patents, anticipated exclusivity and
+unbuilt formulations are hypotheses. A verified interchangeable generic blocks
+that same product path. The screen emits all scoped paths, including potential
+alternatives and what remains unverified. It ranks only candidates with a
+supported path and all the existing clinical, safety, regulatory and cost gates.
+FTO remains separate. Missing signal records are unassessed, not failed.

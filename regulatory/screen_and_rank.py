@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from .eligibility import classify
+from .defensibility import assess
 from .inventory import private_destination
 
 
@@ -61,13 +62,16 @@ def screen(pairs, reviews, cutoff):
         seen.add(k)
         review = indexed.get(k, {})
         dec = classify({"id":list(k), "adjudication":review.get("adjudication",{})},cutoff)
-        result = {"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
+        defense = assess(review, cutoff)
+        result = {"defensibility":defense,"candidate_key":list(k),"state":dec["state"],"open_gates":dec["open_gates"],
                   "failed_gates":dec["failed_gates"],"fda_authorization":dec["fda_authorization"],
                   "review_present":k in indexed,"cohort":pair.get("cohort","us_anda_repurposing")}
         if dec["state"] == "predicted_phase_ii_feasibility_not_fda_authorization":
             values = grade(review, cutoff)
             if values is None or not pair["attributable_trial_ids"]:
                 result["state"] = "hold_missing_rank_inputs_or_attributable_record"
+            elif defense["state"] not in {"supported_with_protection","supported_differentiation"}:
+                result["state"] = "hold_missing_supported_defensibility"
             else:
                 result["state"] = "eligible_for_ranking_not_fda_authorization"
                 eligible.append({**result,**values})
@@ -93,6 +97,7 @@ def main():
     (out/"top-20.json").write_text(json.dumps(ranked[:20],sort_keys=True,indent=2)+"\n")
     result = {"pairs":len(decisions),"reviewed":sum(d["review_present"] for d in decisions),
               "statuses":dict(collections.Counter(d["state"] for d in decisions)),
+              "defensibility_states":dict(collections.Counter(d["defensibility"]["state"] for d in decisions)),
               "rankable":len(ranked),"feature_cutoff":args.as_of.isoformat(),
               "cohort_totals":dict(collections.Counter(d["cohort"] for d in decisions))}
     (out/"counts.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
