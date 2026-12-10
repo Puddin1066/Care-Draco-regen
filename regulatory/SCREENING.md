@@ -137,3 +137,7 @@ attributable trial is not promoted to a clinical indication. Never feed
 these draft scopes into eligibility as verified facts. Check route,
 formulation, population and regimen against the exact study and label before
 claim-level review. Keep full inventories with candidate identities private.
+
+### Verify registered intervention and control assignments
+
+Run `python -m regulatory.arm_review --scopes <scope-output.jsonl.gz> --registry <pinned-trial-snapshot> --as-of YYYY-MM-DD --out <new-private-directory>`. Repeat the registry argument for additional snapshots. The audit emits one row per candidate–study link for which a pinned record was retrieved. It requires matching intervention and arm cross-references, accepts an ordinary trailing strength suffix in exact drug names, and separates coassigned treatments, comparator-only exposure, a different registered condition, and unresolved roles. It retains trial eligibility, primary endpoints and arm descriptions. Registry arm links are not outcome adjudication, exact FDA product bridging or treatment advice.
