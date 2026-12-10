@@ -1,5 +1,5 @@
 import unittest
-from regulatory.evidence_index import standalone_anda, lead
+from regulatory.evidence_index import standalone_anda, lead, review_aliases
 
 
 class EvidenceIndexTests(unittest.TestCase):
@@ -27,3 +27,12 @@ class EvidenceIndexTests(unittest.TestCase):
         self.assertEqual(r["efficacy_status"],"unadjudicated")
         self.assertEqual(r["attributable_trial_ids"],["NCT00120000"])
         self.assertEqual(r["prior_flags"]["attributable_negative_or_safety_count"],1)
+
+    def test_sourced_alias_does_not_assert_formulation_equivalence(self):
+        r = {"trial_name":"X", "anda_name":"X sodium", "source":"https://example.invalid/label",
+             "verified_on":"2026-12-10", "mapping_scope":"ingredient_identity_only"}
+        record = lead({**self.pair,"drug_name":"X"}, standalone_anda([self.stub]), review_aliases([r]))
+        self.assertEqual(record["formulation_equivalence"], "unadjudicated")
+        self.assertEqual(record["ingredient_identity_alias"]["source"],r["source"])
+        self.assertEqual(record["anda_name_key"],"x sodium")
+        with self.assertRaises(ValueError): review_aliases([{**r,"source":""}])

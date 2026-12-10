@@ -25,8 +25,22 @@ def standalone_anda(records):
     return found
 
 
-def lead(row, generics):
+def review_aliases(records):
+    out = {}
+    for r in records:
+        k, v = norm(r["trial_name"]), norm(r["anda_name"])
+        if (not k or not v or k in out or not r["source"].startswith("https://") or
+                not r["verified_on"] or r["mapping_scope"] != "ingredient_identity_only"):
+            raise ValueError("Invalid or duplicate sourced identity map")
+        out[k] = {**r, "anda_name":v}
+    return out
+
+
+def lead(row, generics, aliases=None):
     ingredient_key = norm(row["drug_name"])
+    alias = (aliases or {}).get(ingredient_key) if ingredient_key not in generics else None
+    if alias:
+        ingredient_key = alias["anda_name"]
     matches = generics.get(ingredient_key)
     if not matches:
         return None
@@ -40,7 +54,8 @@ def lead(row, generics):
             "disease_name":row["disease_name"], "attributable_trial_ids":ncts, "prior_flags":flags,
             "status":"outcome_review_required" if ncts else "no_attributable_trial_id",
             "efficacy_status":"unadjudicated", "us_indication_status":"unadjudicated",
-            "source": DOI, "anda_name_key":ingredient_key, "anda_product_match_count":len(matches)}
+            "source": DOI, "anda_name_key":ingredient_key, "anda_product_match_count":len(matches),
+            "ingredient_identity_alias":alias, "formulation_equivalence":"unadjudicated"}
 
 
 def main():
@@ -49,7 +64,10 @@ def main():
     p.add_argument("--repairdb", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True, help="New private JSONL file")
     p.add_argument("--anda-index", type=Path, required=True, help="New private JSON product-reference index")
+    p.add_argument("--aliases", type=Path, help="Source-reviewed ingredient names, not equivalence mappings")
     args = p.parse_args()
+    alias_bytes = args.aliases.read_bytes() if args.aliases else b"[]"
+    aliases = review_aliases(json.loads(alias_bytes))
     if args.repairdb.suffix != ".xz":
         raise ValueError("Expected the vendored XZ reference")
     with lzma.open(args.repairdb, "rb") as f:
@@ -68,10 +86,13 @@ def main():
     with lzma.open(args.repairdb, "rt", encoding="utf-8-sig", newline="") as f, out.open("x") as to:
         for row in csv.DictReader(f):
             counts["source_pairs"] += 1
-            result = lead(row, generics)
+            result = lead(row, generics, aliases)
             if result is None:
                 continue
             counts["name_joined_pairs"] += 1
+            if result["ingredient_identity_alias"]:
+                counts["alias_only_joined_pairs"] += 1
+            result["alias_sha256"] = hashlib.sha256(alias_bytes).hexdigest()
             counts[result["status"]] += 1
             result["repairdb_csv_sha256"] = calculated
             to.write(json.dumps(result, sort_keys=True) + "\n")
