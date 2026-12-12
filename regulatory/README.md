@@ -50,3 +50,46 @@ clinical feasibility, or freedom to operate. Keep patient populations, drug
 identities, screening outputs and actual evidence files out of the public repo.
 See the [challenge priorities](https://regendrugschallenge.org/challenge-priorities/)
 and [FAQ](https://regendrugschallenge.org/faqs/).
+
+### ReGen program decisions
+
+`python -m regulatory.regen_program --programs PROGRAMS.jsonl --trials TRIALS.jsonl --generics GENERICS.jsonl --indications INDICATIONS.jsonl --enhancers ENHANCERS.jsonl --as-of YYYY-MM-DD --out /tmp/private-new-output`
+
+This is a conservative downstream decision tool. It expects **curated JSONL
+exports**, not raw registry snapshots or a drop-in replay of legacy CSVs. The
+four input data pools are unchanged; the program file defines which hypothesis
+to assess. Every exact scope defines `indication_id`, `population_id`,
+`background_id`, `comparator_id`, `endpoint_id`, and `regimen` (objects
+with `generic_id`, `formulation_id`, `route_id`, `dose_schedule_id`).
+These are analyst-curated stable IDs; a synonym, different route, materially
+different background, subgroup, or near match does not get inferred. Endpoint
+ID includes timepoint and estimand. Choose program scope before reviewing data.
+Use `scope_token(program)` for the existing `regen_review` format and for
+the `development_evidence` keys `exposure`, `safety`,
+`target_engagement`, and `component_contribution`. Each must link this
+exact scope, evidence date, HTTPS sources, a verified flag, and a supported
+or concern state. Missing files or facts are not exemptions.
+
+Programs require unique `program_id`, `effect_scale_id`, and a prespecified
+positive `minimum_worthwhile_effect` on that scale. Trials repeat the exact
+scope and identify `study_id`, reconciled independent `cohort_id`,
+`effect_scale_id`, `status`, `design`, `outcome_kind`, `prespecified`,
+and `credible_for_decision`. Use the same correctly aligned benefit-oriented
+scale for point estimate and confidence interval (`effect`, `ci_low`,
+`ci_high`); positive favors tested treatment. The credible flag requires
+review of bias, precision, assessment timepoint, and the actual comparator.
+One cohort is counted once even if two publications report it. Missing results,
+imprecise results, and meaningful effects ruled out by precise estimates are
+different. The rule does not perform a meta-analysis. Curated systematic RWE
+may contribute when appropriate; surrogate or mechanistic evidence is retained
+as context only in the conservative advance rule, not a blanket NIH exclusion.
+
+Generic and indication rows key on their canonical IDs; enhancer rows require
+`generic_ids` for the exact partners. Context rows use `verified`,
+`available_on`, and `sources`. The output hashes all inputs, keeps every
+decision in a private audit and limits the advance-for-review shortlist to six.
+Known safety or challenge failures stop advancement; no entry is automatically
+submitted. Empty shortlist does not mean no viable assets. A fixed-dose product
+or novel IP is not required for this review, and neither PK plausibility nor
+an Australian feasibility ranking can overrule missing clinical evidence.
+See the [official criteria](https://regendrugschallenge.org/judging-criteria/).
