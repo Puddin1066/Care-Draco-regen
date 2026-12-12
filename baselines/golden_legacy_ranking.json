@@ -1,0 +1,233 @@
+{
+  "description": "Legacy (pre-lane) ranking of private/evidence.csv via run_pipeline._ranking_sort_key; frozen reference for attributing ranking movement.",
+  "n_rows": 682,
+  "n_zero_fail": 207,
+  "ordering_sha256": "923dae29b5f757bd5e590163068dc3ac7a872b34a49a872fc8b9669da2f629ca",
+  "top25": [
+    {
+      "rank": 1,
+      "condition_id": "D003920",
+      "drug_a": "Ezetimibe",
+      "drug_b": "Atorvastatin",
+      "draco_score": "0.179537",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 2,
+      "condition_id": "D003920",
+      "drug_a": "Metformin",
+      "drug_b": "Saxagliptin",
+      "draco_score": "0.898828",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 3,
+      "condition_id": "D003920",
+      "drug_a": "Mycophenolate mofetil",
+      "drug_b": "Tacrolimus",
+      "draco_score": "0.784794",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 4,
+      "condition_id": "D006333",
+      "drug_a": "Diltiazem",
+      "drug_b": "Bisoprolol",
+      "draco_score": "0.226858",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 5,
+      "condition_id": "D051436",
+      "drug_a": "Tacrolimus",
+      "drug_b": "Everolimus",
+      "draco_score": "0.702902",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 6,
+      "condition_id": "D007676",
+      "drug_a": "Tacrolimus",
+      "drug_b": "Everolimus",
+      "draco_score": "0.696867",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 7,
+      "condition_id": "D007676",
+      "drug_a": "Mycophenolate mofetil",
+      "drug_b": "Tacrolimus",
+      "draco_score": "0.683750",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 8,
+      "condition_id": "D051436",
+      "drug_a": "Spironolactone",
+      "drug_b": "Losartan",
+      "draco_score": "0.651540",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 9,
+      "condition_id": "D051436",
+      "drug_a": "Mycophenolate mofetil",
+      "drug_b": "Tacrolimus",
+      "draco_score": "0.639337",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 10,
+      "condition_id": "D003924",
+      "drug_a": "Atorvastatin",
+      "drug_b": "Rosuvastatin",
+      "draco_score": "0.619026",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 11,
+      "condition_id": "D003924",
+      "drug_a": "Midazolam",
+      "drug_b": "Atorvastatin",
+      "draco_score": "0.414864",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 12,
+      "condition_id": "D007676",
+      "drug_a": "Spironolactone",
+      "drug_b": "Losartan",
+      "draco_score": "0.348509",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 13,
+      "condition_id": "D003920",
+      "drug_a": "Ezetimibe",
+      "drug_b": "Rosuvastatin",
+      "draco_score": "0.319044",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 14,
+      "condition_id": "D051436",
+      "drug_a": "Prednisone",
+      "drug_b": "Methylprednisolone",
+      "draco_score": "0.289343",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 15,
+      "condition_id": "D002292",
+      "drug_a": "Celecoxib",
+      "drug_b": "Cyclophosphamide",
+      "draco_score": "0.209780",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 16,
+      "condition_id": "D051436",
+      "drug_a": "Losartan",
+      "drug_b": "Pentoxifylline",
+      "draco_score": "0.195741",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 17,
+      "condition_id": "D003924",
+      "drug_a": "Ezetimibe",
+      "drug_b": "Rosuvastatin",
+      "draco_score": "0.186683",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 18,
+      "condition_id": "D051436",
+      "drug_a": "Prednisone",
+      "drug_b": "Mycophenolate mofetil",
+      "draco_score": "0.134456",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 19,
+      "condition_id": "D006333",
+      "drug_a": "Sotalol",
+      "drug_b": "Amiodarone",
+      "draco_score": "0.129252",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 20,
+      "condition_id": "D051436",
+      "drug_a": "Prednisolone",
+      "drug_b": "Azathioprine",
+      "draco_score": "0.118870",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 21,
+      "condition_id": "D003924",
+      "drug_a": "Ezetimibe",
+      "drug_b": "Atorvastatin",
+      "draco_score": "0.106184",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 22,
+      "condition_id": "D051436",
+      "drug_a": "Mycophenolate mofetil",
+      "drug_b": "Prednisolone",
+      "draco_score": "0.106025",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 23,
+      "condition_id": "D010300",
+      "drug_a": "Donepezil",
+      "drug_b": "Memantine",
+      "draco_score": "0.825806",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 24,
+      "condition_id": "D002292",
+      "drug_a": "Ranitidine",
+      "drug_b": "Diphenhydramine",
+      "draco_score": "0.699016",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    },
+    {
+      "rank": 25,
+      "condition_id": "D010300",
+      "drug_a": "Sirolimus",
+      "drug_b": "Methylprednisolone",
+      "draco_score": "0.622292",
+      "gates_passed": "9",
+      "gates_failed": "0"
+    }
+  ]
+}
