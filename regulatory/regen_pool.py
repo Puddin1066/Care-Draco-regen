@@ -9,6 +9,7 @@ from .inventory import private_destination
 from .protection_strategy import orange_book, normalize, listing_date, SOURCE as ORANGE
 from .product_scope import filehash, render
 from .regen_judge import evaluate, SOURCE
+from .indication_burden import load_burden, lookup_burden
 from .screen_and_rank import read_jsonl
 
 # Conservative literal subset of NIH priority conditions. An unmatched concept
@@ -57,21 +58,26 @@ def audit_index(rows,posted):
                 entry[2].add(nct)
     return index
 
-def judge(scope, known, arms, flags, cutoff):
+def judge(scope, known, arms, flags, cutoff, burden=None):
     use=scope["proposed_use"]
     priority_alias=normalize(use) in PRIORITY_NAMES
+    canonical_scope=render([scope.get("ingredient_lookup"),use,scope.get("product_state")])
     if known:
         record={**known,"gates":dict(known.get("gates",{}))}
     else:
-        record={"scope":render([scope.get("ingredient_lookup"),use,scope.get("product_state")]),"gates":{}}
-    if priority_alias and "priority_or_cost_documented" not in record["gates"]:
+        record={"scope":canonical_scope,"gates":{}}
+    cost = lookup_burden(burden or {}, use, cutoff)
+    # Preserve exact-use human review. A generated indication fact is not attached
+    # to an override whose product/use scope cannot be reconciled here.
+    if (priority_alias or cost) and record["scope"]==canonical_scope and "priority_or_cost_documented" not in record["gates"]:
         record["gates"]["priority_or_cost_documented"]={
-            "scope":record["scope"],"state":"pass","verified":True,"sources":[SOURCE],
-            "available_on":cutoff.isoformat()}
+            "scope":record["scope"],"state":"pass","verified":True,"sources":[SOURCE] if priority_alias else cost["sources"],
+            "available_on":cutoff.isoformat() if priority_alias else cost["available_on"]}
     dec=evaluate(record,cutoff)
     dec.update({"candidate_key":scope["candidate_key"],"drug":scope.get("ingredient_lookup") or
                 (scope.get("foreign_reference") or {}).get("name"),"proposed_use":use,"explicit_review_scope":known.get("scope") if known else None,
-                "priority_name_exact":priority_alias,"listed_product_context":flags,
+                "priority_name_exact":priority_alias,"exact_indication_burden":cost,
+                "listed_product_context":flags,
                 "arm_records":len(arms[0]),"clean_control_trial_ids":sorted(arms[1]),
                 "randomized_clean_control_posted_primary_ids":sorted(arms[2]),
                 "human_evidence_reviewed":bool(known and known.get("axes",{}).get("clinical_rwe")),
@@ -107,7 +113,9 @@ def main():
     p.add_argument("--as-of",type=date.fromisoformat,required=True)
     p.add_argument("--trial-results",type=Path,action="append",default=[])
     p.add_argument("--reviewed",type=Path)
+    p.add_argument("--indication-burden",type=Path,help="Private, reviewed indication-level cost JSONL")
     a=p.parse_args()
+    burden=load_burden(read_jsonl(a.indication_burden)) if a.indication_burden else {}
     out=private_destination(a.out);out.mkdir(mode=0o700,parents=True,exist_ok=False)
     posted={x["nct_id"] for f in a.trial_results for x in read_jsonl(f)
             if x.get("posted_primary_result_blocks") and
@@ -129,7 +137,7 @@ def main():
             seen.add(key)
             name=s.get("ingredient_lookup")
             if name not in catalog: catalog[name]=snapshot_flags(products,name,a.as_of)
-            x=judge(s,overrides.get(key),arms.get(key,[set(),set(),set()]),catalog[name],a.as_of)
+            x=judge(s,overrides.get(key),arms.get(key,[set(),set(),set()]),catalog[name],a.as_of,burden)
             x["gates_priority_pass"]="priority_or_cost_documented" not in x["missing"]+x["failed"]
             counts[x["state"]]+=1
             counts["priority_evidence"]+=x["gates_priority_pass"]
@@ -151,6 +159,7 @@ def main():
     info={"candidate_pairs":len(seen),"counts":dict(counts),"as_of":a.as_of.isoformat(),
           "scopes_sha256":filehash(a.scopes),"arm_input_sha256":filehash(a.arm_audit),
           "reviews_sha256":filehash(a.reviewed) if a.reviewed else None,
+          "indication_burden_sha256":filehash(a.indication_burden) if a.indication_burden else None,
           "results_sha256":[filehash(f) for f in a.trial_results],
           "output_sha256":filehash(file),"orange_book":{"url":ORANGE,"sha256":ob_sha},
           "official_prize_rank":False}

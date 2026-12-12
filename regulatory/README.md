@@ -28,3 +28,25 @@ Inventory outputs: product rows, an unranked review queue, source/row counts and
 1. Expand the dated precedent cohort to 30–50, including public approval reviews, sponsor disclosures of holds, and Phase II programs with unknown IND status or failed outcomes. Separate the evidence available at filing from later development outcomes. Family-split related programs; exclude later outcomes from input features, and retain unknown cost or regulatory status.
 2. Extend the inventory to EU and national product-level sources, then resolve ingredient and presentation by verified identifier and dosage form. Follow up on no matches with independent FDA labels and withdrawn/discontinued history. Distinguish same ingredient set, equivalent finished product, indications, and actual marketing. Parks include co-packs, insufficient FDA-history resolution, absent clinical signal, and standalone Phase I expected.
 3. Join actual assigned trial arms with adjudicated outcomes; run with positive, negative and inconclusive controls before commercial and clinical diligence. Keep data/GCP access, comparative exposure/CMC, and candidate-specific cost separate from prediction or study registration. Do not rank or produce positive dossiers until the hard gates are supported.
+
+### Exact-indication cost evidence
+
+`python -m regulatory.regen_pool --help` includes `--indication-burden`, an
+optional **private** JSONL input. A row contains `indication`, `verified`,
+`available_on` (ISO date), `sources` (HTTPS URLs), `geography` (`US`),
+`measure` (`annual_healthcare_cost_usd`), `estimate_year`,
+`annual_cost_usd` (integer or decimal string), and `method`.
+Use `direct_exact` for a direct estimate for the identified condition. Use
+`documented_allocation` with `parent_indication`, `indication_share`
+(decimal string), `allocation_rationale`, and separately sourced support for the
+overall spend and the attributable share. This is an analyst-reviewed evidence
+input, not an automated evaluation of the cited studies.
+
+No match, unsupported allocation, newer-than-cutoff evidence, or an amount at
+or below $1B confers no cost-based pass. Broader condition costs do not transfer
+to subtypes by name. The input hash goes into the run manifest. This affects
+only the indication gate; it does not verify efficacy, eligibility of any drug,
+clinical feasibility, or freedom to operate. Keep patient populations, drug
+identities, screening outputs and actual evidence files out of the public repo.
+See the [challenge priorities](https://regendrugschallenge.org/challenge-priorities/)
+and [FAQ](https://regendrugschallenge.org/faqs/).
