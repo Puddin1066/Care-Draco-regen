@@ -113,3 +113,7 @@ The manifest reports distinct registry IDs separately from result rows.
 The output is evidence intake, not a generic match, independent-cohort verdict,
 efficacy assessment, or nomination. Keep review files, snapshots and output
 outside the repo; pass adjudicated comparisons to the ReGen program screen.
+
+### CARE Dev Program
+
+See the [parallel ReGen and commercial workflow](../docs/CARE_DEV_PROGRAM.md).
