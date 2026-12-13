@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from .approval_assets import asset_book
 from .inventory import private_destination
 from .regen_program import ACTION, index_unique, read_rows
 from .regen_judge import sourced
@@ -67,6 +68,7 @@ def assess(row, review, as_of):
         "commercial_gates_unresolved": pending,
         "commercial_gates_failed": failures,
         "documented_protection_routes": passed, "gate_evidence": statuses,
+        "approval_assets": asset_book(route, scope, row.get("approval_assets", []), as_of),
         "action_authorized": False,
     }
 

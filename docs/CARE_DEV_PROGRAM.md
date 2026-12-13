@@ -45,3 +45,19 @@ Nothing here submits a challenge application, initiates research, sends
 outreach, commits funds, or gives regulatory or FTO clearance. Never commit
 candidate identities, dossiers, registry decisions, deal terms, or private outputs
 to this repository. The CLI rejects output within a Git checkout.
+
+## Approval asset book
+
+Optionally include `approval_assets` on the private program row. Each record
+contains `scope`, `asset`, `status` (draft, reviewed, or blocked), `verified`,
+`available_on`, and `sources`. The same command returns a route-specific
+asset book. Missing, drafted, reviewed and blocked assets are distinct; a
+reviewed asset is still a document, not an agency decision. If visible records
+disagree, resolve them explicitly rather than silently preferring the favorable entry.
+
+Build the target product profile, clinical and safety evidence,
+recruitment-tested synopsis, quality and supply gap analysis, and agency
+questions first. A licensing row additionally tracks U.S. rights and foreign
+product bridging; a co-development row explicitly tracks sponsor and data
+access. Independently track protection/FTO, payer adoption and agency feedback.
+These checklist states do not upgrade ReGen or commercial decisions.
