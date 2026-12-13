@@ -93,3 +93,23 @@ submitted. Empty shortlist does not mean no viable assets. A fixed-dose product
 or novel IP is not required for this review, and neither PK plausibility nor
 an Australian feasibility ranking can overrule missing clinical evidence.
 See the [official criteria](https://regendrugschallenge.org/judging-criteria/).
+
+### Open registry comparison intake
+
+Run `python -m regulatory.open_trial_comparisons --snapshot <snapshot.json> --out <new-private-directory>`.
+Repeat `--snapshot` for additional ClinicalTrials.gov v2 responses or local wrappers
+with a `pages` array. Identical study records deduplicate by NCT ID; conflicting
+versions require explicit resolution before a run.
+
+Exact unique outcome-group titles may link to protocol labels automatically.
+For a mismatch or a pooled treatment strategy, `--review <private-review.json>`
+accepts an array whose entries have `trial_id`, zero-based `outcome_index`
+(within all posted outcomes), `endpoint`, `basis`, and `groups`. Each `groups`
+key is a registry outcome-group ID; its value has the exact reported `title`
+and an `arms` array of exact protocol labels. A pooled outcome stays one
+result. See the synthetic fixtures in `test_regulatory_open_trial_comparisons.py`.
+
+The manifest reports distinct registry IDs separately from result rows.
+The output is evidence intake, not a generic match, independent-cohort verdict,
+efficacy assessment, or nomination. Keep review files, snapshots and output
+outside the repo; pass adjudicated comparisons to the ReGen program screen.
