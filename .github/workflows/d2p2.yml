@@ -1,0 +1,26 @@
+name: CARE D2P2 AACT screen
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - regulatory/d2p2_screen.py
+      - .github/workflows/d2p2.yml
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install duckdb==1.5.5
+      - run: python regulatory/d2p2_screen.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d2p2-output
+          path: d2p2-output/
+          if-no-files-found: warn
