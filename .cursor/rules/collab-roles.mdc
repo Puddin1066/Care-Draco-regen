@@ -1,0 +1,11 @@
+---
+description: Two-agent thread: A builds, B challenges, human approves
+alwaysApply: false
+globs: collab/**
+---
+
+- `collab/DISCUSSION_LOG.jsonl` is the shared thread; append only via `python3 -m collab.log append <author>`.
+- Agent A (Composer 2.5) may edit and test; Agent B (Grok 4.7) is read-only. Code changes are never auto-merged; the human approves.
+- `collab/OBJECTIVE.md` is the standing objective and round protocol for every turn: reproducible ~100-candidate ranking with tags and uncertainty, 12 distinct indications surfaced by rule, human selects; every round leaves a diff or a decision record.
+- Every agent turn opens with `## Objective confirmation` (A: AACT ingest patch file/fields/linkage to ingest.py; B: validation module and assertion); otherwise it is rejected.
+- Each round: (1) a concrete patch and test, or (2) strengthen the evidence-backed top-100 ranking with the top 12 across distinct indications surfaced for the human. No round ends on logistics, process or household topics; `collab/SUBMISSION_LOGISTICS.md` is reference only.

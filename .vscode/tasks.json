@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Care Discussion Live View (http://127.0.0.1:8765)",
+      "type": "shell",
+      "command": "python3 -m collab.live_view",
+      "options": { "cwd": "${workspaceFolder}" },
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "never", "panel": "dedicated", "showReuseMessage": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "Care Scientific Discussion",
+      "type": "shell",
+      "command": "python3 -m collab.terminal",
+      "options": { "cwd": "${workspaceFolder}" },
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": false,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    }
+  ]
+}
