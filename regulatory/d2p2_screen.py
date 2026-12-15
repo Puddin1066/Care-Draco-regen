@@ -8,20 +8,19 @@ def norm(s):
     return re.sub(r"\s+"," ",s.strip().lower())
 def main():
     # Historical ANDA approval is a conservative proxy for generic availability.
-    req=urllib.request.Request("https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",headers={"User-Agent":"CARE research"})
-    html=urllib.request.urlopen(req,timeout=90).read().decode()
-    from html.parser import HTMLParser
-    class Links(HTMLParser):
-        links=[]
-        def handle_starttag(self,tag,attrs):
-            if tag=="a":
-                href=dict(attrs).get("href","")
-                if re.search(r"eobzip|ob.*\.zip",href,re.I): self.links.append(href)
-    from urllib.parse import urljoin
-    p=Links();p.feed(html)
-    if not p.links: raise RuntimeError("Orange Book ZIP link not found")
-    oburl=urljoin(req.full_url,p.links[0])
-    raw=urllib.request.urlopen(oburl,timeout=120).read()
+    # Use the official bulk ZIP directly, with a dated archival fallback.
+    urls=["https://www.accessdata.fda.gov/drugsatfda_docs/ob/eobzip.zip",
+          "https://zenodo.org/records/18701150/files/EOBZIP_2026_01.zip?download=1"]
+    errors=[]
+    for oburl in urls:
+        try:
+            req=urllib.request.Request(oburl,headers={"User-Agent":"Mozilla/5.0"})
+            raw=urllib.request.urlopen(req,timeout=120).read()
+            if not zipfile.is_zipfile(io.BytesIO(raw)): raise ValueError("Not a ZIP")
+            break
+        except Exception as e:
+            errors.append(str(e))
+    else: raise RuntimeError("Orange Book retrieval failed: "+"; ".join(errors))
     z=zipfile.ZipFile(io.BytesIO(raw))
     name=next(x for x in z.namelist() if x.lower().endswith("products.txt"))
     approvals={}; aliases={}
@@ -66,4 +65,8 @@ def main():
     stats={"studies":con.execute("SELECT count(*) FROM ct.studies").fetchone()[0],"mapped_combination_arms":con.execute("SELECT count(*) FROM arms").fetchone()[0],"registry_leads":con.execute("SELECT count(*) FROM leads").fetchone()[0],"confirmed":0,"status":"registry_screen_complete_confirmation_pending","aact_url":URL,"orange_book_url":oburl,"limitations":"Exact ingredient or trade name matches only; unresolved salt, dosage, combined name, missing arm mapping and historical withdrawn ANDAs may cause false negatives. Arm mapping does not prove simultaneous dosing. Prior Phase I flag is pair-level, not program-level."}
     (OUT/"manifest.json").write_text(json.dumps(stats,indent=2)); print(json.dumps(stats))
 if __name__=="__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        (OUT/"manifest.json").write_text(json.dumps({"status":"failed","error":str(exc),"confirmed":0,"registry_leads":None},indent=2))
+        raise
