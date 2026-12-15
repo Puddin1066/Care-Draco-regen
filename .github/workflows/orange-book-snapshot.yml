@@ -1,0 +1,73 @@
+name: Persist Orange Book reference snapshot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/orange-book-snapshot.yml
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire once and validate
+        shell: bash
+        run: |
+          set -eu
+          python - <<'PY'
+          import csv, datetime, hashlib, io, json, urllib.request, zipfile
+          from pathlib import Path
+          p=Path("data/reference/orange_book")
+          p.mkdir(parents=True,exist_ok=True)
+          target=p/"snapshot.zip"
+          receipt=p/"manifest.json"
+          if target.exists() and receipt.exists():
+              assert hashlib.sha256(target.read_bytes()).hexdigest()==json.loads(receipt.read_text())["sha256"]
+              print("Existing snapshot verified; no download")
+              raise SystemExit(0)
+          sources=[
+              "https://www.fda.gov/media/76860/download?attachment=",
+              "https://www.fda.gov/media/76860/download",
+              "https://zenodo.org/api/records/18701150/files/EOBZIP_2026_01.zip/content",
+          ]
+          for url in sources:
+              try:
+                  req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+                  raw=urllib.request.urlopen(req,timeout=120).read()
+                  with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                      names={Path(n).name.lower():n for n in z.namelist()}
+                      assert {"products.txt","patent.txt","exclusivity.txt"}<=names.keys()
+                      reader=csv.DictReader(io.StringIO(z.read(names["products.txt"]).decode("utf-8-sig",errors="replace")),delimiter="~")
+                      assert {"Ingredient","Appl_Type","Approval_Date","Trade_Name"}<=set(reader.fieldnames)
+                      count=sum(1 for _ in reader)
+                      assert count>10000
+                      assert z.testzip() is None
+                  target.write_bytes(raw)
+                  receipt.write_text(json.dumps({"source_url":url,"retrieved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"sha256":hashlib.sha256(raw).hexdigest(),"product_rows":count},indent=2)+"\n")
+                  print("Validated",count,"product rows")
+                  break
+              except Exception as e:
+                  print(url,repr(e))
+          else:
+              raise RuntimeError("No validated Orange Book snapshot acquired")
+          PY
+      - name: Store immutable input in repository
+        run: |
+          git config user.name "CARE reference data"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/reference/orange_book/snapshot.zip data/reference/orange_book/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist validated Orange Book reference snapshot"
+            git push
+          fi
+      - name: Execute screen using persisted snapshot
+        run: |
+          pip install duckdb==1.5.5
+          python regulatory/d2p2_screen.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d2p2-output
+          path: d2p2-output/
+          if-no-files-found: warn
