@@ -8,19 +8,14 @@ def norm(s):
     return re.sub(r"\s+"," ",s.strip().lower())
 def main():
     # Historical ANDA approval is a conservative proxy for generic availability.
-    # Use the official bulk ZIP directly, with a dated archival fallback.
-    urls=["https://www.accessdata.fda.gov/drugsatfda_docs/ob/eobzip.zip",
-          "https://zenodo.org/records/18701150/files/EOBZIP_2026_01.zip?download=1"]
-    errors=[]
-    for oburl in urls:
-        try:
-            req=urllib.request.Request(oburl,headers={"User-Agent":"Mozilla/5.0"})
-            raw=urllib.request.urlopen(req,timeout=120).read()
-            if not zipfile.is_zipfile(io.BytesIO(raw)): raise ValueError("Not a ZIP")
-            break
-        except Exception as e:
-            errors.append(str(e))
-    else: raise RuntimeError("Orange Book retrieval failed: "+"; ".join(errors))
+    # Immutable repository input; never contact FDA during a screen.
+    import hashlib
+    snapshot=Path("data/reference/orange_book/snapshot.zip")
+    receipt=json.loads(snapshot.with_name("manifest.json").read_text())
+    raw=snapshot.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=receipt["sha256"]:
+        raise ValueError("Orange Book snapshot checksum mismatch")
+    oburl=receipt["source_url"]
     z=zipfile.ZipFile(io.BytesIO(raw))
     name=next(x for x in z.namelist() if x.lower().endswith("products.txt"))
     approvals={}; aliases={}
@@ -62,7 +57,7 @@ def main():
     con.execute("COPY leads TO 'd2p2-output/registry_leads.csv' (HEADER, DELIMITER ',')")
     # Never promote a lead without independent source adjudication.
     (OUT/"confirmed.csv").write_text("nct_id,ingredients,sponsor,source_url,verbatim_evidence,review_status\n")
-    stats={"studies":con.execute("SELECT count(*) FROM ct.studies").fetchone()[0],"mapped_combination_arms":con.execute("SELECT count(*) FROM arms").fetchone()[0],"registry_leads":con.execute("SELECT count(*) FROM leads").fetchone()[0],"confirmed":0,"status":"registry_screen_complete_confirmation_pending","aact_url":URL,"orange_book_url":oburl,"limitations":"Exact ingredient or trade name matches only; unresolved salt, dosage, combined name, missing arm mapping and historical withdrawn ANDAs may cause false negatives. Arm mapping does not prove simultaneous dosing. Prior Phase I flag is pair-level, not program-level."}
+    stats={"studies":con.execute("SELECT count(*) FROM ct.studies").fetchone()[0],"mapped_combination_arms":con.execute("SELECT count(*) FROM arms").fetchone()[0],"registry_leads":con.execute("SELECT count(*) FROM leads").fetchone()[0],"confirmed":0,"status":"registry_screen_complete_confirmation_pending","aact_url":URL,"orange_book_url":oburl,"orange_book_sha256":receipt["sha256"],"orange_book_snapshot":receipt["retrieved_at"],"limitations":"Exact ingredient or trade name matches only; unresolved salt, dosage, combined name, missing arm mapping and historical withdrawn ANDAs may cause false negatives. Arm mapping does not prove simultaneous dosing. Prior Phase I flag is pair-level, not program-level."}
     (OUT/"manifest.json").write_text(json.dumps(stats,indent=2)); print(json.dumps(stats))
 if __name__=="__main__":
     try:
