@@ -3,3 +3,5 @@ __pycache__/
 manifest.json
 *.csv
 private/
+shortage_risk/data/
+shortage_risk/output/
