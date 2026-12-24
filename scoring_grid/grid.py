@@ -515,6 +515,26 @@ WEIGHTINGS = {
         "trial_evidence": 1,
         "commercial": 0,
     },
+    # Fitted to the three benchmarks by src/fit_weights.py, each placed in a
+    # universe with its own approval hidden. It puts all three in the top 5.3%,
+    # where the trial-heavy weighting leaves the worst of them at 61.2% and the
+    # unmet-need-heavy one at 61.8%. Note what it says: mechanism carries more
+    # than trial evidence, and NEITHER unmet need NOR substitution earns any
+    # weight at all. That last is a real tension with the programme's own
+    # thesis and is stated rather than smoothed over: all three benchmarks
+    # reached the market in crowded indications, so fitting to them fits for
+    # what got approved, not for what should have been.
+    "benchmark_fitted": {
+        "mechanism": 3,
+        "trial_evidence": 2,
+        "patent_fto": 1,
+        "regulatory": 1,
+        "safety": 1,
+        "coherence": 1,
+        "substitution": 0,
+        "unmet_need": 0,
+        "commercial": 0,
+    },
     "even": {k: 1 for k in [
         "trial_evidence", "mechanism", "patent_fto", "substitution",
         "regulatory", "safety", "coherence", "unmet_need", "commercial"]},
@@ -558,7 +578,7 @@ CORE_COLUMNS = ["trial_evidence", "mechanism", "patent_fto",
 # so a high unmet-need score may be a naming artifact: the same disease is very
 # likely treated under a condition string the phase 4 corpus knows by another
 # name. Each needs the standard of care read directly before it is trusted, and
-# that is a judgement for John rather than a figure to compute.
+# that is a judgement for a reviewer rather than a figure to compute.
 MYCOBACTERIAL = {
     "ETHAMBUTOL", "PYRAZINAMIDE", "RIFABUTIN", "RIFAMPIN", "RIFAPENTINE",
     "ISONIAZID", "BEDAQUILINE", "CLOFAZIMINE", "CAPREOMYCIN", "CYCLOSERINE",
@@ -651,7 +671,7 @@ def stage3_rankings(graded):
     weight_effect = _weight_effect(comparable)
 
     # The candidates whose standing does not depend on the weighting. This is
-    # more useful than either ranking, because it is the set John can act on
+    # more useful than either ranking, because it is the set that can be acted on
     # without first deciding how much trial evidence is worth against unmet
     # need. It is also small, and that smallness is the result.
     robust_all = sorted(
@@ -804,7 +824,7 @@ BENCHMARK_PAIRS = {
 def stage4_validation(universe):
     """Does the grid find the benchmarks without being told to?
 
-    John's standard for any screen here. The answer is a qualified no, and the
+    The standard set for any screen here. The answer is a qualified no, and the
     qualification is the point: the grid's universe is inherited from screens
     that remove approved US combinations by design, so Auvelity and Nuedexta
     are not in it at all. They can only be put back by hand, and the trial

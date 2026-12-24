@@ -1,7 +1,8 @@
 """The substitution column, computed rather than judged.
 
-The question behind it, which is John's own and the sharpest thing said about
-CARE: why a pharmacy benefit manager cannot simply substitute two loose
+The question behind it, which came from the programme's owner and is the
+sharpest thing said about
+this programme: why a pharmacy benefit manager cannot simply substitute two loose
 prescriptions for the combination product. Discontinuation among real
 combination products concentrates exactly where it can.
 
