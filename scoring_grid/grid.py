@@ -204,6 +204,13 @@ def stage2_columns(universe):
     except FileNotFoundError:
         unmet = {}
 
+    # The computed substitution column, built by src/substitution.py.
+    try:
+        with open(os.path.join(OUT, "substitution.json")) as fh:
+            subst = json.load(fh)["scores"]
+    except FileNotFoundError:
+        subst = {}
+
     graded = {}
     for key, rec in universe.items():
         detail = rec["source_detail"]
@@ -274,12 +281,21 @@ def stage2_columns(universe):
         if key in subgates:
             cols["substitution"] = _sub_score(subgates[key])
             prov["substitution"] = "launch-state gates, asset-comparison"
+        elif key in subst:
+            cols["substitution"] = subst[key]["score"]
+            prov["substitution"] = (
+                "computed from marketed dosage forms, routes, strengths and "
+                "phase 4 co-administration; a score, never a gate"
+            )
         elif jk and judged[jk].get("payer") is not None:
             cols["substitution"] = judged[jk]["payer"]
             prov["substitution"] = "judged payer score, asset-comparison/scores.json"
         else:
             cols["substitution"] = None
-            prov["substitution"] = "not reached; needs a launch-state read"
+            prov["substitution"] = (
+                "a component is not marketed alone, so what the loose pair "
+                "gives is unknown"
+            )
 
         # --- regulatory classification ----------------------------------------
         if rec.get("nda_hidden"):
@@ -528,6 +544,30 @@ def weighted(cols, weights):
 CORE_COLUMNS = ["trial_evidence", "mechanism", "patent_fto",
                 "regulatory", "safety", "coherence"]
 
+# CARE's scope is non-oncology. The trial pool applies that exclusion and
+# screen 5 does not, so oncology and transplant pairs reach the grid from
+# screen 5 alone. They are MARKED here and kept out of the actionable set, not
+# deleted: the fix belongs upstream in screen 5, and deleting them here would
+# hide that it is missing. Hand-written and certainly incomplete, so an
+# unflagged pair is unchecked rather than cleared.
+ONCOLOGY_OR_TRANSPLANT = {
+    "IBRUTINIB", "ABIRATERONE", "HYDROXYUREA", "AZACITIDINE", "LOMUSTINE",
+    "IMATINIB", "NILOTINIB", "DASATINIB", "BOSUTINIB", "ENZALUTAMIDE",
+    "CYCLOPHOSPHAMIDE", "METHOTREXATE", "DOXORUBICIN", "CISPLATIN",
+    "CARBOPLATIN", "PACLITAXEL", "DOCETAXEL", "ETOPOSIDE", "VINCRISTINE",
+    "RITUXIMAB", "BORTEZOMIB", "LENALIDOMIDE", "THALIDOMIDE", "CYTARABINE",
+    "FLUDARABINE", "MELPHALAN", "BUSULFAN", "TEMOZOLOMIDE", "CAPECITABINE",
+    "FLUOROURACIL", "GEMCITABINE", "IRINOTECAN", "OXALIPLATIN", "SORAFENIB",
+    "SUNITINIB", "ERLOTINIB", "GEFITINIB", "LAPATINIB", "PAZOPANIB",
+    "EVEROLIMUS", "SIROLIMUS", "TACROLIMUS", "CYCLOSPORINE",
+    "MYCOPHENOLATE", "AZATHIOPRINE", "ANASTROZOLE", "LETROZOLE", "TAMOXIFEN",
+    "BICALUTAMIDE", "FLUTAMIDE", "LEUPROLIDE", "MERCAPTOPURINE",
+}
+
+
+def oncology_components(pair):
+    return sorted(set(split_pair(pair)) & ONCOLOGY_OR_TRANSPLANT)
+
 
 def is_comparable(cols):
     return all(cols.get(c) is not None for c in CORE_COLUMNS)
@@ -545,6 +585,7 @@ def stage3_rankings(graded):
             "columns": rec["columns"],
             "comparable": is_comparable(rec["columns"]),
             "benchmark": rec.get("benchmark"),
+            "out_of_scope_oncology_or_transplant": oncology_components(key) or None,
         }
         for name, w in WEIGHTINGS.items():
             score, used = weighted(rec["columns"], w)
@@ -584,12 +625,16 @@ def stage3_rankings(graded):
     # more useful than either ranking, because it is the set John can act on
     # without first deciding how much trial evidence is worth against unmet
     # need. It is also small, and that smallness is the result.
-    robust = sorted(
+    robust_all = sorted(
         [r for r in comparable
          if (r.get("rank_trial_heavy") or 1 << 30) <= 150
          and (r.get("rank_unmet_need_heavy") or 1 << 30) <= 150],
         key=lambda r: r["rank_trial_heavy"] + r["rank_unmet_need_heavy"],
     )
+    robust = [r for r in robust_all
+              if not r["out_of_scope_oncology_or_transplant"]]
+    robust_excluded = [r for r in robust_all
+                       if r["out_of_scope_oncology_or_transplant"]]
 
     return {
         "stage": 3,
@@ -609,6 +654,18 @@ def stage3_rankings(graded):
         "robust_to_the_weighting": {
             "rule": "top 150 under both the trial-heavy and unmet-need-heavy weightings",
             "count": len(robust),
+            "excluded_as_out_of_scope": [
+                {"pair": r["pair"],
+                 "components": r["out_of_scope_oncology_or_transplant"]}
+                for r in robust_excluded],
+            "upstream_fix_still_owed": (
+                "Screen 5 never applies the non-oncology exclusion the trial "
+                "pool does, so these reach the grid from screen 5. They are "
+                "marked here rather than deleted, because the fix belongs in "
+                "screen 5 and deleting them would hide that it is missing. "
+                "Screen 5's outputs were not rewritten: another thread's "
+                "validated counts and write-up rest on them."
+            ),
             "note": (
                 "Small, and the smallness is the result. This project's own "
                 "finding is that unmet need runs opposite to the evidence, and "

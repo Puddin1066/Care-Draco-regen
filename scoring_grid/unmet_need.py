@@ -59,6 +59,13 @@ SALT_SUFFIXES = [
     "tromethamine", "dihydrate", "monohydrate", "anhydrous", "trihydrate",
     "valerate", "propionate", "dipropionate", "furoate", "xinafoate",
     "embonate", "edisylate", "camsylate", "esylate", "isethionate",
+    # Added after the substitution column could not score either
+    # dextromethorphan benchmark: the Orange Book lists it only as
+    # DEXTROMETHORPHAN POLISTIREX, an ion-exchange resin complex, and
+    # "polistirex" was not being stripped.
+    "polistirex", "polygalacturonate", "teoclate", "hyclate", "besilate",
+    "mesilate", "dimesylate", "hemihydrate", "glucoheptonate", "edetate",
+    "aspartate", "orotate", "saccharate", "xinafoate", "undecylenate",
 ]
 
 

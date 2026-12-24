@@ -56,8 +56,9 @@ measure is approved therapy in active clinical use rather than an approval.
 export CARE_DATA_ROOT=/private/path          # defaults to /mnt/project-files
 python -m scoring_grid.pull_phase4           # refresh the phase 4 corpus
 python -m scoring_grid.unmet_need            # rebuild the unmet-need column
+python -m scoring_grid.substitution          # rebuild the substitution column
 python -m scoring_grid.grid                  # rebuild the grid and rankings
-python -m unittest test_grid test_unmet_need
+python -m unittest test_grid test_unmet_need test_substitution
 ```
 
 Each stage writes its own output, so one column can be refilled without
@@ -66,14 +67,41 @@ redoing the rest. `grid.py` reads the unmet-need column from
 absent. Write outputs to a directory in authorized private storage outside the
 checkout.
 
+## The substitution column
+
+Also computed, and a score rather than a pass-fail gate: an earlier
+dose-separability version was tested as a gate and removed, because it
+explained a fifth of the real surviving products and excluded one of the
+reference products itself. Four additive factors read off what is actually
+marketed: release headroom from dosage forms, dispensing channel from routes,
+whether the loose pair already appears in post-approval co-administration, and
+strength granularity. No factor can exclude a candidate, and a test enforces
+that.
+
+Salt and complex forms must be stripped consistently or the join to the
+product file silently fails; one ion-exchange complex form missing from the
+list cost the column two of its three reference products until it was added.
+
+Limits: it reads what is marketed rather than what could be formulated, phase 4
+co-administration under-counts co-prescription that was never studied, a
+component not marketed as a single-ingredient product cannot be scored, and it
+says nothing about whether a formulation claim is actually available, which
+needs patent claims rather than metadata.
+
 ## Status
 
 The commercial column scores nothing: its CMS hosts are unreachable from the
 environment this was built in, and no figure was substituted from memory or a
-secondary source. Substitution resistance is still judged rather than
-computed. Benchmark validation reaches one of the three reference products on
+secondary source. Benchmark validation reaches one of the three reference products on
 inherited data; the other two are absent from the universe because every
 upstream screen drops already-approved combinations, so their ranks depend on
 a trial score supplied by hand and are not a test. A real validation needs the
 upstream screen rerun once per benchmark with that product's application
 hidden.
+
+One upstream filter is missing and was deliberately not patched from here: the
+trial-pool screen applies a non-oncology exclusion and the patent screen does
+not, so out-of-scope pairs reach the grid. The grid marks them and keeps them
+out of its actionable set rather than deleting them, because deleting would
+hide the gap, and because another analysis's validated counts rest on that
+screen's current outputs.
