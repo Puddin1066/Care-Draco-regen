@@ -544,6 +544,24 @@ def weighted(cols, weights):
 CORE_COLUMNS = ["trial_evidence", "mechanism", "patent_fto",
                 "regulatory", "safety", "coherence"]
 
+# Mycobacterial regimens carry a standing caution that travels with the output
+# and not only with the report. They sit close to existing multi-drug therapy,
+# so a high unmet-need score may be a naming artifact: the same disease is very
+# likely treated under a condition string the phase 4 corpus knows by another
+# name. Each needs the standard of care read directly before it is trusted, and
+# that is a judgement for John rather than a figure to compute.
+MYCOBACTERIAL = {
+    "ETHAMBUTOL", "PYRAZINAMIDE", "RIFABUTIN", "RIFAMPIN", "RIFAPENTINE",
+    "ISONIAZID", "BEDAQUILINE", "CLOFAZIMINE", "CAPREOMYCIN", "CYCLOSERINE",
+    "ETHIONAMIDE", "DAPSONE", "AMIKACIN", "STREPTOMYCIN", "PRETOMANID",
+}
+
+MYCOBACTERIAL_CAUTION = (
+    "mycobacterial regimen: close to existing multi-drug therapy, so the "
+    "unmet-need score may be a naming artifact rather than a gap. Read the "
+    "standard of care directly before trusting it."
+)
+
 # CARE's scope is non-oncology. The trial pool applies that exclusion and
 # screen 5 does not, so oncology and transplant pairs reach the grid from
 # screen 5 alone. They are MARKED here and kept out of the actionable set, not
@@ -586,6 +604,8 @@ def stage3_rankings(graded):
             "comparable": is_comparable(rec["columns"]),
             "benchmark": rec.get("benchmark"),
             "out_of_scope_oncology_or_transplant": oncology_components(key) or None,
+            "caution": (MYCOBACTERIAL_CAUTION
+                        if set(split_pair(key)) & MYCOBACTERIAL else None),
         }
         for name, w in WEIGHTINGS.items():
             score, used = weighted(rec["columns"], w)
@@ -681,6 +701,8 @@ def stage3_rankings(graded):
                 "trial_evidence": r["columns"].get("trial_evidence"),
                 "mechanism": r["columns"].get("mechanism"),
                 "unmet_need": r["columns"].get("unmet_need"),
+                "substitution": r["columns"].get("substitution"),
+                "caution": r["caution"],
             } for r in robust],
         },
         "rows": rows,
