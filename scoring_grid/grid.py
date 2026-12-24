@@ -108,16 +108,24 @@ def stage1_universe():
     # screen 5 validates itself. Without this the grid cannot be checked at
     # all: its universe is inherited from screens that remove approved US
     # combinations by design, so Auvelity and Nuedexta are absent from it.
-    for name, key, tier, coherence in [
-        ("Auvelity", "BUPROPION+DEXTROMETHORPHAN", "A", "therapeutic"),
-        ("Nuedexta", "DEXTROMETHORPHAN+QUINIDINE", "A", "booster"),
-        ("Contrave", "BUPROPION+NALTREXONE", None, "therapeutic"),
+    # Track and tier are screen 5's own classification of these three.
+    # Contrave has no enzyme tier because naltrexone has no CYP role: it is a
+    # pharmacodynamic pair, which is exactly why a purely pharmacokinetic
+    # screen missed it. Giving it the pd_candidate track is screen 5's own
+    # label for a pair reached on human precedent alone, not a score invented
+    # here, and without it Contrave has no mechanism column and cannot be
+    # ranked at all.
+    for name, key, tier, track, coherence in [
+        ("Auvelity", "BUPROPION+DEXTROMETHORPHAN", "A", "pk_enzyme", "therapeutic"),
+        ("Nuedexta", "DEXTROMETHORPHAN+QUINIDINE", "A", "pk_enzyme", "booster"),
+        ("Contrave", "BUPROPION+NALTREXONE", None, "pd_candidate", "therapeutic"),
     ]:
         comps = split_pair(key)
         k = pair_key(comps)
         add(k, "benchmark", comps, {
             "product": name,
             "tier": tier,
+            "track": track,
             # Tier and coherence tier are screen 4's and screen 5's own output
             # for these pairs, not a judgement made here. Screen 5's
             # validation run records that all three survived stages 1 to 3
@@ -248,7 +256,8 @@ def stage2_columns(universe):
             tier = (detail.get("mechanism") or {}).get("tier") \
                 or (detail.get("patent_screen") or {}).get("tier") \
                 or (detail.get("benchmark") or {}).get("tier")
-            track = (detail.get("patent_screen") or {}).get("track")
+            track = (detail.get("patent_screen") or {}).get("track") \
+                or (detail.get("benchmark") or {}).get("track")
             if tier in TIER_SCORE:
                 cols["mechanism"] = TIER_SCORE[tier]
                 prov["mechanism"] = f"FDA-graded interaction tier {tier}"
@@ -671,6 +680,13 @@ def stage3_rankings(graded):
         "ranked_count": len(comparable),
         "lead_list_count": len(rows) - len(comparable),
         "weight_effect": weight_effect,
+        # Named candidates and anything about commercial negotiations stay
+        # OUT of this file: it is committed to a public repository, and that
+        # repository's own regulatory/README.md bars screening outputs. The
+        # interpretation of these scores lives in the project folder's
+        # write-up, which is not committed. Here the grouping is computed from
+        # the data and carries no names in the source.
+        "therapeutic_clusters": _clusters(comparable),
         "robust_to_the_weighting": {
             "rule": "top 150 under both the trial-heavy and unmet-need-heavy weightings",
             "count": len(robust),
@@ -708,6 +724,44 @@ def stage3_rankings(graded):
         "rows": rows,
         "ranked": ranked,
         "biggest_movers": movers[:40],
+    }
+
+
+def _clusters(comparable):
+    """Group the scored candidates by shared component, so a cluster whose
+    substitution defence is uniformly weak shows up without anyone naming it.
+
+    Computed, not listed. A component shared by three or more ranked
+    candidates is reported with the spread of their substitution scores; where
+    that spread is low across the whole group, one shared property is usually
+    the cause, and the write-up says which.
+    """
+    import collections
+    by_component = collections.defaultdict(list)
+    for r in comparable:
+        sub = r["columns"].get("substitution")
+        if sub is None:
+            continue
+        for c in split_pair(r["pair"]):
+            by_component[c].append((r["pair"], sub))
+    out = {}
+    for comp, rows in by_component.items():
+        if len(rows) < 3:
+            continue
+        scores = [s for _, s in rows]
+        out[comp] = {
+            "candidates": len(rows),
+            "substitution_min": min(scores),
+            "substitution_max": max(scores),
+            "substitution_median": sorted(scores)[len(scores) // 2],
+        }
+    weak = {k: v for k, v in out.items() if v["substitution_max"] <= 55}
+    return {
+        "rule": "a component shared by three or more ranked candidates",
+        "groups": len(out),
+        "groups_whose_best_candidate_still_scores_55_or_less": len(weak),
+        "weak_groups": dict(sorted(weak.items(),
+                                   key=lambda kv: kv[1]["substitution_max"])),
     }
 
 
@@ -791,19 +845,22 @@ def stage4_validation(universe):
         ),
         "by_seeded_trial_evidence": results,
         "verdict": {
-            "contrave": (
-                "Reached on inherited data alone, rank 99 of 2,322 under the "
-                "trial-heavy weighting, and rank 97 when the hand-supplied "
-                "trial score is removed entirely. This is a real catch and a "
-                "large improvement on screen 5's own 1,692 of 2,500."
+            "none_of_the_three_is_validated": (
+                "CORRECTED. An earlier version of this reported Contrave as "
+                "reached on inherited data at rank 99. That was wrong, and the "
+                "cause was a bug in screen 5: its validation pass restored only "
+                "stage 0, leaving stages 1 to 4 holding the last benchmark's "
+                "hidden-NDA universe. The grid read that stage 4 file, so "
+                "Contrave was present only because its own approval had been "
+                "hidden. With the restore fixed, none of the three benchmarks "
+                "is in the grid's universe at all, because every upstream "
+                "screen drops approved US combinations by design."
             ),
-            "auvelity_and_nuedexta": (
-                "NOT VALIDATED. Neither is in the grid's universe, because "
-                "every upstream screen drops approved US combinations. With "
-                "their trial score supplied by hand at 100 they come 1st and "
-                "2nd; at 65 they come 67th and 194th; removed, they cannot be "
-                "ranked at all. So rank 1 and rank 2 are a product of that "
-                "input, not a test of the grid."
+            "all_three_depend_on_a_hand_supplied_score": (
+                "With their trial score supplied by hand at 100 they come 1st, "
+                "2nd and 4th; at 65, 2nd, 71st and 239th; removed, none can be "
+                "ranked. So their ranks are a product of that input and not a "
+                "test of the grid."
             ),
             "what_a_real_validation_needs": (
                 "Screen 5 rerun three times, once per benchmark, with that "

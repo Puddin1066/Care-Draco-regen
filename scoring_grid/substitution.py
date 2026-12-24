@@ -34,7 +34,7 @@ MODIFIED_RELEASE = ("EXTENDED RELEASE", "DELAYED RELEASE", "CONTROLLED RELEASE",
 
 
 # Salt stripping must match the rest of the project, or products.txt's
-# "SERTRALINE HYDROCHLORIDE" never joins to a candidate's "SERTRALINE". The
+# a product file's salt-form name never joins to a candidate's base name. The
 # first run of this column skipped 2,555 of 4,058 pairs for exactly that.
 _SALTS = None
 
@@ -132,9 +132,9 @@ def score_pair(a, b, forms, loose_practice):
     else:
         factors["channel"] = (0, "both components are retail oral products")
 
-    # 3. Is the loose combination already what happens? This is the
-    # olanzapine + sertraline finding generalised: where two loose
-    # prescriptions ARE the standard of care, the product is defending nothing.
+    # 3. Is the loose combination already what happens? Generalises a finding
+    # this project reached by hand on one pair: where two loose prescriptions
+    # ARE the standard of care, the product is defending nothing.
     n = loose_practice.get(pair_key(a, b), 0)
     if n == 0:
         factors["loose_use"] = (25, "no record of the loose pair in routine "
